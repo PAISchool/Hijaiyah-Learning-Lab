@@ -1,0 +1,3420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIJAIYAH LEARNING LAB — Petualangan Mengenal dan Merangkai Huruf Hijaiyah</title>
+
+  <!-- Google Fonts: Noto Naskh Arabic & Amiri (Tipografi Arab Jelas) + Nunito (UI Ramah Anak) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS untuk tata letak responsif & utilitas modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- =====================================================================
+       BAGIAN 1: STYLE.CSS (GAYA VISUAL, PALET NAVY-HIJAU-KUNING, RTL & AKSESIBILITAS)
+       ===================================================================== -->
+  <style>
+    :root {
+      --navy-primary: #1E3A8A;
+      --navy-dark: #172554;
+      --navy-light: #EFF6FF;
+      --emerald-primary: #15803D;
+      --emerald-hover: #166534;
+      --emerald-light: #DCFCE7;
+      --yellow-accent: #FACC15;
+      --yellow-soft: #FEF9C3;
+      --surface-bg: #F8FAFC;
+      --surface-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--surface-bg);
+      color: var(--text-main);
+      scroll-behavior: smooth;
+    }
+
+    /* Tipografi Arab Ketat RTL dengan line-height lega agar harakat tidak terpotong */
+    .font-arabic {
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.1;
+    }
+
+    .font-arabic-display {
+      font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.55;
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+      overflow: visible;
+    }
+
+    /* Wadah Simbol Harakat Murni & Huruf Berharakat agar tidak pernah menabrak label */
+    .harakat-stage-box {
+      min-height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 0.75rem;
+      padding-bottom: 0.5rem;
+      overflow: visible;
+    }
+
+    /* Grid Responsif 28 Huruf Hijaiyah: HP 4 kolom, Tablet 5-6 kolom, IFP/Desktop 7 kolom */
+    .hijaiyah-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 640px) {
+      .hijaiyah-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .hijaiyah-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.95rem;
+      }
+    }
+
+    /* Kartu Huruf Hijaiyah Interaktif */
+    .letter-tile {
+      min-height: 76px;
+      border-radius: 1.15rem;
+      background-color: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      box-shadow: 0 4px 0 #CBD5E1;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    .letter-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--navy-primary);
+      background-color: var(--navy-light);
+    }
+
+    .letter-tile:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .letter-tile.is-selected {
+      background-color: var(--yellow-soft);
+      border-color: var(--navy-primary);
+      box-shadow: 0 5px 0 var(--navy-primary), 0 0 0 4px rgba(250, 204, 21, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .letter-tile.is-learned:not(.is-selected) {
+      border-color: #86EFAC;
+      background-color: #F0FDF4;
+    }
+
+    /* Animasi Pop Ringan saat Huruf/Harakat Dipilih */
+    @keyframes popHighlight {
+      0% { transform: scale(0.88); opacity: 0.6; }
+      65% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop-in {
+      animation: popHighlight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Pola Latar Islami Geometris Halus */
+    .bg-islamic-pattern {
+      background-color: #1E3A8A;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(250, 204, 21, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(21, 128, 61, 0.28) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 14px);
+    }
+
+    /* Tombol Ramah Sentuh (Minimal 48px-56px untuk IFP, Tablet, dan HP) */
+    .btn-touch {
+      min-height: 52px;
+      padding: 0.75rem 1.35rem;
+      border-radius: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-touch:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-touch:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-touch:focus-visible {
+      outline: 4px solid var(--yellow-accent);
+      outline-offset: 2px;
+    }
+
+    /* Efek Timbul 3D Ramah Anak pada Tombol Utama */
+    .btn-3d-emerald {
+      background-color: var(--emerald-primary);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #0F5128, 0 10px 20px rgba(21, 128, 61, 0.25);
+    }
+    .btn-3d-emerald:hover {
+      background-color: var(--emerald-hover);
+    }
+    .btn-3d-emerald:active {
+      box-shadow: 0 2px 0 #0F5128;
+    }
+
+    .btn-3d-yellow {
+      background-color: var(--yellow-accent);
+      color: var(--navy-dark);
+      box-shadow: 0 5px 0 #CA8A04, 0 10px 20px rgba(250, 204, 21, 0.3);
+    }
+    .btn-3d-yellow:hover {
+      background-color: #FDE047;
+    }
+    .btn-3d-yellow:active {
+      box-shadow: 0 2px 0 #CA8A04;
+    }
+
+    .btn-3d-white {
+      background-color: #FFFFFF;
+      color: var(--navy-primary);
+      border: 2px solid #CBD5E1;
+      box-shadow: 0 4px 0 #CBD5E1;
+    }
+    .btn-3d-white:hover {
+      background-color: var(--navy-light);
+      border-color: var(--navy-primary);
+    }
+    .btn-3d-white:active {
+      box-shadow: 0 1px 0 #CBD5E1;
+    }
+
+    /* Animasi Mengambang Lembut untuk Kartu Huruf Hijaiyah di Beranda */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float-slow {
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    .animate-float-delay {
+      animation: floatGentle 4.6s ease-in-out 1.2s infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float-slow,
+      .animate-float-delay,
+      .animate-pop-in {
+        animation: none !important;
+      }
+      .btn-touch,
+      .letter-tile {
+        transition: none !important;
+      }
+    }
+
+    /* Animasi Pop-up Modal */
+    @keyframes modalScaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-panel {
+      animation: modalScaleIn 0.2s ease-out forwards;
+    }
+
+    /* Hilangkan scrollbar horizontal namun tetap bisa di-scroll pada nav tablet/HP kecil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- =====================================================================
+       BAGIAN 2: INDEX.HTML (STRUKTUR SEMANTIK BERANDA, NAVIGASI GLOBAL & POP-UP)
+       ===================================================================== -->
+
+  <!-- TOAST NOTIFIKASI (Pengganti alert() untuk umpan balik positif) -->
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- =====================================================================
+       HALAMAN 1: BERANDA / COVER
+       ===================================================================== -->
+  <main id="view-beranda" class="flex-1 bg-islamic-pattern text-white flex flex-col justify-between">
+    <!-- Bar Atas Beranda: Identitas Fase A & Pengaturan Suara -->
+    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl">
+        <span class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span>
+        <span class="text-sm sm:text-base font-extrabold tracking-wide text-yellow-300">
+          PAI FASE A • KELAS I–II SD
+        </span>
+      </div>
+
+      <!-- Tombol Pengaturan Suara Global -->
+      <button
+        type="button"
+        id="btnSoundCover"
+        data-action="toggle-sound"
+        aria-pressed="true"
+        class="btn-touch bg-white/15 hover:bg-white/25 text-white border-2 border-white/30 px-4 py-2.5 rounded-2xl text-sm sm:text-base"
+      >
+        <span class="sound-icon text-xl" aria-hidden="true">🔊</span>
+        <span class="sound-label">Suara: Aktif</span>
+      </button>
+    </header>
+
+    <!-- Konten Utama Beranda / Cover -->
+    <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 my-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+        <!-- Kolom Kiri: Judul, Subjudul & Tombol Aksi Utama -->
+        <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+          <div class="inline-flex items-center gap-2 bg-emerald-700/80 border border-emerald-400/40 text-emerald-100 px-4 py-1.5 rounded-full text-sm font-bold">
+            <span>🧪</span>
+            <span>Laboratorium Interaktif Huruf Arab</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white drop-shadow-sm">
+            HIJAIYAH <span class="text-yellow-300">LEARNING LAB</span>
+          </h1>
+
+          <p class="text-lg sm:text-2xl font-bold text-blue-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            Petualangan Mengenal dan Merangkai Huruf Hijaiyah.
+          </p>
+
+          <!-- Tombol Utama: MULAI BELAJAR -->
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-4">
+            <button
+              type="button"
+              id="btnMulaiBelajar"
+              data-navigate="level-1"
+              class="btn-touch btn-3d-yellow text-lg sm:text-xl px-8 py-4 rounded-2xl font-black tracking-wide"
+            >
+              <span class="text-2xl" aria-hidden="true">🚀</span>
+              <span>MULAI BELAJAR</span>
+            </button>
+
+            <button
+              type="button"
+              data-open-modal="modal-level"
+              class="btn-touch btn-3d-emerald text-base sm:text-lg px-6 py-4 rounded-2xl"
+            >
+              <span class="text-xl" aria-hidden="true">🗺️</span>
+              <span>MENGENAL LEVEL</span>
+            </button>
+          </div>
+
+          <!-- Tombol Pendukung Pop-up: Petunjuk & Informasi Media -->
+          <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <button
+              type="button"
+              data-open-modal="modal-petunjuk"
+              class="btn-touch bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm sm:text-base px-5 py-3 rounded-2xl"
+            >
+              <span class="text-lg" aria-hidden="true">📖</span>
+              <span>PETUNJUK PENGGUNAAN</span>
+            </button>
+
+            <button
+              type="button"
+              data-open-modal="modal-info"
+              class="btn-touch bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm sm:text-base px-5 py-3 rounded-2xl"
+            >
+              <span class="text-lg" aria-hidden="true">ℹ️</span>
+              <span>INFORMASI MEDIA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Ilustrasi Huruf Hijaiyah Interaktif & Visual Laboratorium -->
+        <div class="lg:col-span-5">
+          <div class="relative bg-white/10 backdrop-blur-md border-2 border-white/25 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <!-- Lencana Atas Ilustrasi -->
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-yellow-300 bg-blue-950/60 px-3 py-1.5 rounded-xl">
+                28 Huruf • 6 Harakat • Sambung
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-emerald-200">
+                Kanan ke Kiri (RTL) ⬅️
+              </span>
+            </div>
+
+            <!-- Grid Kartu Illustrasi Huruf Hijaiyah (RTL) -->
+            <div dir="rtl" lang="ar" class="grid grid-cols-3 gap-3 sm:gap-4 my-2">
+              <div class="animate-float-slow bg-white text-blue-900 rounded-2xl p-4 text-center shadow-lg border-b-4 border-yellow-400">
+                <div class="font-arabic text-4xl sm:text-5xl font-bold text-blue-900">ا</div>
+                <div dir="ltr" class="text-xs sm:text-sm font-extrabold text-slate-600 mt-1">Alif</div>
+              </div>
+
+              <div class="animate-float-delay bg-white text-blue-900 rounded-2xl p-4 text-center shadow-lg border-b-4 border-emerald-500">
+                <div class="font-arabic text-4xl sm:text-5xl font-bold text-emerald-700">بَ</div>
+                <div dir="ltr" class="text-xs sm:text-sm font-extrabold text-slate-600 mt-1">Ba (Fathah)</div>
+              </div>
+
+              <div class="animate-float-slow bg-white text-blue-900 rounded-2xl p-4 text-center shadow-lg border-b-4 border-yellow-400">
+                <div class="font-arabic text-4xl sm:text-5xl font-bold text-blue-900">تِ</div>
+                <div dir="ltr" class="text-xs sm:text-sm font-extrabold text-slate-600 mt-1">Ti (Kasrah)</div>
+              </div>
+
+              <div class="animate-float-delay bg-yellow-300 text-blue-950 rounded-2xl p-4 text-center shadow-lg border-b-4 border-amber-500 col-span-3">
+                <div class="font-arabic text-4xl sm:text-5xl font-bold text-blue-950">بَابٌ</div>
+                <div dir="ltr" class="text-xs sm:text-sm font-black text-blue-900 mt-1">
+                  Contoh Rangkaian Huruf: Bābun (Pintu)
+                </div>
+              </div>
+            </div>
+
+            <!-- Informasi Kesiapan Perangkat -->
+            <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-xs sm:text-sm text-blue-100 font-bold">
+              <span>🖥️ IFP • 💻 Laptop • 📱 Tablet/HP</span>
+              <span class="text-yellow-300">★ Siap Belajar!</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Ringkas Beranda -->
+    <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-blue-200 font-semibold">
+      <p>Media Pembelajaran Interaktif Pendidikan Agama Islam (PAI) — Fase A SD</p>
+      <p id="footerDevPreview">Pengembang: Tim Guru PAI SD</p>
+    </footer>
+  </main>
+
+  <!-- =====================================================================
+       WORKSPACE PEMBELAJARAN (NAVIGASI GLOBAL + TAMPILAN MODUL)
+       ===================================================================== -->
+  <div id="workspace-shell" class="hidden flex-1 flex flex-col min-h-screen bg-slate-50">
+
+    <!-- NAVIGASI GLOBAL ATAS (STICKY & RESPONSIF) -->
+    <header class="sticky top-0 z-30 bg-blue-900 text-white shadow-lg border-b-4 border-yellow-400">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+        <!-- Baris 1: Brand, Tombol Beranda, Bantuan & Suara -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              data-navigate="beranda"
+              aria-label="Kembali ke Beranda"
+              class="btn-touch bg-white text-blue-900 hover:bg-yellow-300 px-3.5 py-2 rounded-xl text-sm sm:text-base font-black shadow"
+            >
+              <span aria-hidden="true">🏠</span>
+              <span>Beranda</span>
+            </button>
+            <div class="hidden sm:block">
+              <div class="font-black text-base lg:text-lg leading-none text-white">HIJAIYAH LEARNING LAB</div>
+              <div class="text-xs text-yellow-300 font-bold">Laboratorium Huruf Hijaiyah Fase A</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Tombol Pusat Bantuan -->
+            <button
+              type="button"
+              data-open-modal="modal-bantuan"
+              class="btn-touch bg-blue-800 hover:bg-blue-700 text-white border border-blue-600 px-3.5 py-2 rounded-xl text-sm font-extrabold"
+            >
+              <span aria-hidden="true">❓</span>
+              <span class="hidden md:inline">Pusat Bantuan</span>
+            </button>
+
+            <!-- Tombol Informasi Media -->
+            <button
+              type="button"
+              data-open-modal="modal-info"
+              class="btn-touch bg-blue-800 hover:bg-blue-700 text-white border border-blue-600 px-3.5 py-2 rounded-xl text-sm font-extrabold"
+            >
+              <span aria-hidden="true">ℹ️</span>
+              <span class="hidden md:inline">Info</span>
+            </button>
+
+            <!-- Sakelar Suara Global -->
+            <button
+              type="button"
+              data-action="toggle-sound"
+              aria-pressed="true"
+              class="btn-touch bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-500 px-3.5 py-2 rounded-xl text-sm font-extrabold"
+            >
+              <span class="sound-icon text-lg" aria-hidden="true">🔊</span>
+              <span class="sound-label hidden sm:inline">Suara: Aktif</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Baris 2: Menu Navigasi Antar Modul / Level (Mudah Dipahami Anak) -->
+        <nav aria-label="Menu Utama Pembelajaran" class="mt-2.5 pt-2 border-t border-blue-800 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-navigate="level-1" data-nav-tab="level-1" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
+            <span>🔤</span>
+            <span>Level 1: Huruf Tunggal</span>
+          </button>
+
+          <button type="button" data-navigate="harakat" data-nav-tab="harakat" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
+            <span>🎵</span>
+            <span>Lab Harakat</span>
+          </button>
+
+          <button type="button" data-navigate="level-2" data-nav-tab="level-2" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
+            <span>🧪</span>
+            <span>Level 2: Sound Lab</span>
+          </button>
+
+          <button type="button" data-navigate="level-3" data-nav-tab="level-3" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
+            <span>🔗</span>
+            <span>Level 3: Huruf Sambung</span>
+          </button>
+
+          <button type="button" data-navigate="latihan" data-nav-tab="latihan" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
+            <span>🎮</span>
+            <span>Pusat Latihan</span>
+          </button>
+
+          <button type="button" data-navigate="progres" data-nav-tab="progres" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
+            <span>⭐</span>
+            <span>Progres Belajar</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- AREA KONTEN DINAMIS MODUL (SCAFFOLD TAHAP 2 UNTUK PENGUJIAN NAVIGASI) -->
+    <main id="module-viewport" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Konten modul dirender secara dinamis oleh JavaScript sesuai rute yang dipilih -->
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP MODAL 1: PETUNJUK PENGGUNAAN
+       ===================================================================== -->
+  <div id="modal-petunjuk" role="dialog" aria-modal="true" aria-labelledby="title-petunjuk" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border-4 border-blue-900 flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
+        <h2 id="title-petunjuk" class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+          <span>📖</span>
+          <span>Petunjuk Penggunaan</span>
+        </h2>
+        <button type="button" data-close-modal class="btn-touch bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl text-base font-black" aria-label="Tutup Petunjuk">
+          ✕ Tutup
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-slate-700 text-base leading-relaxed">
+        <div class="bg-blue-50 border-l-4 border-blue-900 p-4 rounded-r-2xl">
+          <p class="font-extrabold text-blue-900">Halo Adik-Adik & Bapak/Ibu Guru!</p>
+          <p class="text-sm sm:text-base mt-1">Ikuti langkah mudah berikut untuk berpetualang di <strong>Hijaiyah Learning Lab</strong>:</p>
+        </div>
+
+        <ol class="space-y-3">
+          <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="w-8 h-8 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center shrink-0">1</span>
+            <div>
+              <strong class="text-slate-900">Level 1 — Mengenal Huruf Tunggal:</strong> Sentuh salah satu dari 28 huruf hijaiyah untuk melihat bentuk besarnya, nama huruf, dan mendengarkan bunyinya.
+            </div>
+          </li>
+          <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="w-8 h-8 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center shrink-0">2</span>
+            <div>
+              <strong class="text-slate-900">Laboratorium Harakat:</strong> Kenali 6 tanda bunyi (Fathah, Kasrah, Dammah, Fathatain, Kasratain, Dammatain) bersama huruf Ba.
+            </div>
+          </li>
+          <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="w-8 h-8 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center shrink-0">3</span>
+            <div>
+              <strong class="text-slate-900">Level 2 — Hijaiyah Sound Lab:</strong> Gabungkan huruf apa saja dengan harakat pilihanmu, lalu coba selesaikan <em>Mode Tantangan</em>!
+            </div>
+          </li>
+          <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="w-8 h-8 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center shrink-0">4</span>
+            <div>
+              <strong class="text-slate-900">Level 3 — Huruf Sambung:</strong> Lihat bagaimana huruf berubah bentuk di awal, tengah, dan akhir kata, serta kenali 6 huruf yang tidak menyambung ke kiri.
+            </div>
+          </li>
+          <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="w-8 h-8 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center shrink-0">5</span>
+            <div>
+              <strong class="text-slate-900">Pusat Latihan & Progres:</strong> Kumpulkan bintang sebanyak-banyaknya melalui 6 permainan seru!
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex justify-end">
+        <button type="button" data-close-modal class="btn-touch btn-3d-emerald px-6 py-3 rounded-2xl text-base">
+          Mengerti, Ayo Belajar! 👍
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP MODAL 2: INFORMASI MEDIA (DENGAN IDENTITAS PENGEMBANG EDITABLE)
+       ===================================================================== -->
+  <div id="modal-info" role="dialog" aria-modal="true" aria-labelledby="title-info" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border-4 border-blue-900 flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
+        <h2 id="title-info" class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+          <span>ℹ️</span>
+          <span>Informasi Media</span>
+        </h2>
+        <button type="button" data-close-modal class="btn-touch bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl text-base font-black" aria-label="Tutup Informasi Media">
+          ✕ Tutup
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-slate-700">
+        <!-- Detail Media -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200">
+            <div class="text-xs font-extrabold uppercase text-blue-700">Nama Media</div>
+            <div class="text-lg font-black text-blue-950 mt-0.5">HIJAIYAH LEARNING LAB</div>
+          </div>
+          <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+            <div class="text-xs font-extrabold uppercase text-emerald-700">Sasaran Pengguna</div>
+            <div class="text-base font-extrabold text-emerald-950 mt-0.5">Peserta Didik Fase A (Kelas I–II SD) & Guru PAI</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="text-xs font-extrabold uppercase text-slate-500">Tujuan Pembelajaran</div>
+          <p class="text-base font-semibold text-slate-800 mt-1">
+            Membantu peserta didik Fase A mengenal nama, bentuk tunggal, tanda baca (harakat), bunyi kombinasi, serta kaidah penyambungan 28 huruf hijaiyah secara interaktif, bertahap, dan menyenangkan.
+          </p>
+        </div>
+
+        <!-- Form Identitas Pengembang yang Dapat Diedit -->
+        <form id="formDeveloperInfo" class="bg-yellow-50/80 border-2 border-yellow-400 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-black text-blue-950 flex items-center gap-2">
+              <span>✏️</span>
+              <span>Identitas Pengembang (Dapat Diedit)</span>
+            </h3>
+            <span class="text-xs font-bold bg-yellow-300 text-blue-950 px-2.5 py-1 rounded-lg">Tersimpan Otomatis</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="devName" class="block text-xs font-extrabold text-slate-700 mb-1">Nama Pengembang / Guru</label>
+              <input
+                type="text"
+                id="devName"
+                name="devName"
+                placeholder="Contoh: Ust. Ahmad Fauzi, S.Pd.I"
+                class="w-full min-h-[48px] px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-900 focus:outline-none font-bold text-slate-900 bg-white"
+              />
+            </div>
+            <div>
+              <label for="devSchool" class="block text-xs font-extrabold text-slate-700 mb-1">Instansi / Sekolah</label>
+              <input
+                type="text"
+                id="devSchool"
+                name="devSchool"
+                placeholder="Contoh: SDN Nusantara 01"
+                class="w-full min-h-[48px] px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-900 focus:outline-none font-bold text-slate-900 bg-white"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-slate-600 font-semibold">Perubahan disimpan pada perangkat ini.</span>
+            <button type="submit" class="btn-touch btn-3d-emerald px-5 py-2.5 rounded-xl text-sm">
+              💾 Simpan Identitas
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP MODAL 3: MENGENAL LEVEL
+       ===================================================================== -->
+  <div id="modal-level" role="dialog" aria-modal="true" aria-labelledby="title-level" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl border-4 border-blue-900 flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
+        <h2 id="title-level" class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+          <span>🗺️</span>
+          <span>Peta Petualangan & Mengenal Level</span>
+        </h2>
+        <button type="button" data-close-modal class="btn-touch bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl text-base font-black" aria-label="Tutup Mengenal Level">
+          ✕ Tutup
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Kartu Level 1 -->
+          <div class="p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/70 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-black bg-blue-900 text-white px-3 py-1 rounded-full">LEVEL 1</span>
+              <h3 class="text-lg font-black text-blue-950 mt-2">Mengenal Huruf Hijaiyah Tunggal</h3>
+              <p class="text-sm font-semibold text-slate-700 mt-1">
+                Mengenal bentuk dasar, nama huruf, dan bunyi 28 huruf hijaiyah dari Alif (<span class="font-arabic">ا</span>) hingga Ya (<span class="font-arabic">ي</span>).
+              </p>
+            </div>
+            <button type="button" data-navigate="level-1" data-close-modal class="btn-touch btn-3d-white text-sm py-2.5 rounded-xl w-full">
+              Buka Level 1 →
+            </button>
+          </div>
+
+          <!-- Kartu Lab Harakat -->
+          <div class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-black bg-emerald-700 text-white px-3 py-1 rounded-full">LABORATORIUM</span>
+              <h3 class="text-lg font-black text-emerald-950 mt-2">Laboratorium Harakat</h3>
+              <p class="text-sm font-semibold text-slate-700 mt-1">
+                Memahami 6 tanda baca utama (Fathah, Kasrah, Dammah, Fathatain, Kasratain, Dammatain) beserta cara membunyikannya.
+              </p>
+            </div>
+            <button type="button" data-navigate="harakat" data-close-modal class="btn-touch btn-3d-white text-sm py-2.5 rounded-xl w-full">
+              Buka Lab Harakat →
+            </button>
+          </div>
+
+          <!-- Kartu Level 2 -->
+          <div class="p-4 rounded-2xl border-2 border-yellow-400 bg-yellow-50/80 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-black bg-yellow-400 text-blue-950 px-3 py-1 rounded-full">LEVEL 2 • UNGGULAN</span>
+              <h3 class="text-lg font-black text-blue-950 mt-2">Hijaiyah Sound Lab</h3>
+              <p class="text-sm font-semibold text-slate-700 mt-1">
+                Eksplorasi bebas menggabungkan 28 huruf dan 6 harakat secara otomatis, dilengkapi Mode Tantangan interaktif.
+              </p>
+            </div>
+            <button type="button" data-navigate="level-2" data-close-modal class="btn-touch btn-3d-white text-sm py-2.5 rounded-xl w-full">
+              Buka Sound Lab →
+            </button>
+          </div>
+
+          <!-- Kartu Level 3 -->
+          <div class="p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-black bg-indigo-800 text-white px-3 py-1 rounded-full">LEVEL 3</span>
+              <h3 class="text-lg font-black text-indigo-950 mt-2">Perubahan Bentuk Huruf Sambung</h3>
+              <p class="text-sm font-semibold text-slate-700 mt-1">
+                Mempelajari posisi Tunggal, Awal, Tengah, dan Akhir, serta 6 huruf yang tidak menyambung ke huruf sesudahnya.
+              </p>
+            </div>
+            <button type="button" data-navigate="level-3" data-close-modal class="btn-touch btn-3d-white text-sm py-2.5 rounded-xl w-full">
+              Buka Level 3 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Pusat Latihan -->
+        <div class="p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-xs font-black bg-yellow-400 text-blue-950 px-3 py-1 rounded-full">EVALUASI BERMAIN</span>
+            <h3 class="text-lg font-black mt-1.5">Pusat Latihan & Bintang Prestasi</h3>
+            <p class="text-sm text-emerald-100">6 permainan seru untuk menguji pemahamanmu tanpa takut salah!</p>
+          </div>
+          <button type="button" data-navigate="latihan" data-close-modal class="btn-touch btn-3d-yellow shrink-0 px-5 py-3 rounded-xl text-sm">
+            Mulai Latihan 🎮
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP MODAL 4: PUSAT BANTUAN
+       ===================================================================== -->
+  <div id="modal-bantuan" role="dialog" aria-modal="true" aria-labelledby="title-bantuan" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-xl max-h-[90vh] rounded-3xl shadow-2xl border-4 border-blue-900 flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
+        <h2 id="title-bantuan" class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+          <span>❓</span>
+          <span>Pusat Bantuan</span>
+        </h2>
+        <button type="button" data-close-modal class="btn-touch bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl text-base font-black" aria-label="Tutup Pusat Bantuan">
+          ✕ Tutup
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-slate-700 text-sm sm:text-base">
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+          <h3 class="font-black text-blue-950">🔊 Suara tidak terdengar?</h3>
+          <p class="mt-1">Pastikan tombol <strong>Suara: Aktif</strong> di pojok kanan atas menyala, dan naikkan volume pada perangkat IFP, laptop, atau HP Anda.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+          <h3 class="font-black text-blue-950">⬅️ Mengapa huruf Arab dibaca dari kanan?</h3>
+          <p class="mt-1">Tulisan Arab (Hijaiyah) selalu dimulai dari <strong>sebelah kanan ke kiri</strong> (RTL). Ikuti tanda panah petunjuk pada setiap kartu huruf.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+          <h3 class="font-black text-blue-950">⭐ Bagaimana cara menyimpan bintang belajar?</h3>
+          <p class="mt-1">Semua progres otomatis tersimpan di browser perangkat ini. Gunakan perangkat yang sama agar bintang tetap tersimpan.</p>
+        </div>
+        <div class="p-4 bg-blue-50 rounded-2xl border-2 border-blue-200 space-y-2.5">
+          <h3 class="font-black text-blue-950">📁 Panduan Pengelolaan File Audio MP3 (Untuk Guru / GitHub)</h3>
+          <p class="text-xs sm:text-sm font-semibold text-slate-700">
+            Unggah rekaman suara pelafalan berformat <code>.mp3</code> ke folder <code>assets/audio/</code> (subfolder: <code>huruf/</code>, <code>harakat/</code>, <code>kombinasi/</code>, dan <code>kata/</code>). Jika file MP3 belum diunggah, website tetap berjalan lancar dengan nada bantu sementara.
+          </p>
+          <button type="button" data-download-audio-manifest class="btn-touch btn-3d-white w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm">
+            <span>📥 Unduh Daftar Nama File MP3 (.txt) untuk GitHub</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex justify-end">
+        <button type="button" data-close-modal class="btn-touch btn-3d-emerald px-6 py-3 rounded-2xl text-base">
+          Tutup Bantuan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP MODAL 5: KONFIRMASI RESET PROGRES BELAJAR (PENGGANTI confirm())
+       ===================================================================== -->
+  <div id="modal-reset-confirm" role="dialog" aria-modal="true" aria-labelledby="title-reset-confirm" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-500 overflow-hidden">
+      <div class="bg-amber-500 text-blue-950 px-6 py-4 flex items-center justify-between">
+        <h2 id="title-reset-confirm" class="text-lg sm:text-xl font-black flex items-center gap-2">
+          <span>⚠️</span>
+          <span>Ulangi Progres Belajar?</span>
+        </h2>
+        <button type="button" data-close-modal class="btn-touch bg-white/40 hover:bg-white/60 text-blue-950 px-3 py-1.5 rounded-xl text-sm font-black">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-slate-700">
+        <p class="text-base font-bold text-slate-900">
+          Apakah kamu yakin ingin menghapus catatan huruf yang dipelajari, skor latihan, dan bintang pada perangkat ini?
+        </p>
+        <p class="text-sm font-semibold text-slate-600">
+          Kamu bisa mengumpulkan bintang kembali dari awal bersama teman atau guru!
+        </p>
+        <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+          <button type="button" data-close-modal class="btn-touch btn-3d-white px-5 py-2.5 rounded-xl text-sm">
+            Batal
+          </button>
+          <button type="button" data-confirm-reset-progress class="btn-touch bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-sm font-black shadow">
+            🔄 Ya, Mulai Ulang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       BAGIAN 3: SCRIPT.JS (DATABASE HIJAIYAH, AUDIO MANAGER, PROGRES & MODUL)
+       ===================================================================== -->
+  <script>
+    /**
+     * HIJAIYAH LEARNING LAB - CORE APPLICATION CONTROLLER (TAHAP 3)
+     * Modul Lengkap:
+     * 1. HIJAIYAH_DATA (28 Huruf Tunggal RTL beserta nama & panduan bunyi Fase A)
+     * 2. HARAKAT_DATA (6 Harakat Dasar & Penerapan Kaidah Penulisan pada Huruf Ba)
+     * 3. AudioManager (Pemutar MP3 terstruktur /assets/audio/... + Smart Fallback)
+     * 4. ProgressManager (Pelacakan huruf dipelajari, level dikunjungi, bintang di LocalStorage)
+     * 5. Interactive Renderers untuk Level 1 & Laboratorium Harakat
+     */
+
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        SOUND_ENABLED: 'hll_sound_enabled',
+        DEV_INFO: 'hll_developer_info',
+        PROGRESS: 'hll_learning_progress_v1'
+      };
+
+      // Konfigurasi Terpusat Aset GitHub (Mudah diperbarui tanpa mengubah logika aplikasi)
+      const AUDIO_CONFIG = {
+        basePath: 'assets/audio',
+        folders: {
+          huruf: 'huruf',
+          harakat: 'harakat',
+          kombinasi: 'kombinasi',
+          kata: 'kata'
+        },
+        extension: '.mp3',
+        getLetterUrl(letterId) {
+          return `${this.basePath}/${this.folders.huruf}/huruf_${letterId}${this.extension}`;
+        },
+        getHarakatUrl(harakatId) {
+          return `${this.basePath}/${this.folders.harakat}/harakat_${harakatId}${this.extension}`;
+        },
+        getHarakatFuncUrl(harakatId) {
+          return `${this.basePath}/${this.folders.harakat}/fungsi_${harakatId}${this.extension}`;
+        },
+        getComboUrl(letterId, harakatId) {
+          return `${this.basePath}/${this.folders.kombinasi}/${letterId}_${harakatId}${this.extension}`;
+        },
+        getWordUrl(wordAudioId) {
+          return `${this.basePath}/${this.folders.kata}/${wordAudioId}${this.extension}`;
+        }
+      };
+
+      // =========================================================================
+      // DATABASE 28 HURUF HIJAIYAH TUNGGAL (URUTAN KANAN KE KIRI / RTL)
+      // =========================================================================
+      const HIJAIYAH_DATA = [
+        { id: 'alif', char: 'ا', name: 'Alif', baseSound: 'A', sound: 'A / I / U', guide: 'Berdiri tegak lurus seperti tiang bendera.' },
+        { id: 'ba', char: 'ب', name: 'Ba', baseSound: 'B', sound: 'Ba (seperti B pada Baju)', guide: 'Bentuk perahu lengkung dengan SATU titik di bawah.' },
+        { id: 'ta', char: 'ت', name: 'Ta', baseSound: 'T', sound: 'Ta (seperti T pada Tali)', guide: 'Bentuk perahu lengkung dengan DUA titik di atas.' },
+        { id: 'tsa', char: 'ث', name: 'Tsa', baseSound: 'Ts', sound: 'Tsa (ujung lidah di antara gigi)', guide: 'Bentuk perahu lengkung dengan TIGA titik di atas.' },
+        { id: 'jim', char: 'ج', name: 'Jim', baseSound: 'J', sound: 'Jim (seperti J pada Jari)', guide: 'Perut melengkung ke bawah dengan SATU titik di tengah.' },
+        { id: 'ha_kecil', char: 'ح', name: 'Ha', baseSound: 'H', sound: 'Ha (suara H bersih dari tengah tenggorokan)', guide: 'Seperti huruf Jim, tetapi bersih TANPA titik.' },
+        { id: 'kho', char: 'خ', name: 'Kho', baseSound: 'Kh', sound: 'Kho (seperti suara mendengkur lembut)', guide: 'Seperti huruf Jim, dengan SATU titik di atas kepala.' },
+        { id: 'dal', char: 'د', name: 'Dal', baseSound: 'D', sound: 'Dal (seperti D pada Daun)', guide: 'Melengkung menghadap ke kiri tanpa titik.' },
+        { id: 'dzal', char: 'ذ', name: 'Dzal', baseSound: 'Dz', sound: 'Dzal (ujung lidah di gigi, bergetar)', guide: 'Seperti huruf Dal, dengan SATU titik di atasnya.' },
+        { id: 'ra', char: 'ر', name: 'Ra', baseSound: 'R', sound: 'Ra (seperti R pada Roda)', guide: 'Melengkung turun ke bawah seperti bulan sabit tanpa titik.' },
+        { id: 'zay', char: 'ز', name: 'Zay', baseSound: 'Z', sound: 'Zay (seperti Z pada Zebra)', guide: 'Seperti huruf Ra, dengan SATU titik di atasnya.' },
+        { id: 'sin', char: 'س', name: 'Sin', baseSound: 'S', sound: 'Sin (seperti S pada Sapu)', guide: 'Memiliki TIGA gigi kecil di depan tanpa titik.' },
+        { id: 'syin', char: 'ش', name: 'Syin', baseSound: 'Sy', sound: 'Syin (seperti Sy pada Syukur)', guide: 'Seperti huruf Sin, dengan TIGA titik di atas giginya.' },
+        { id: 'shad', char: 'ص', name: 'Shad', baseSound: 'Sh', sound: 'Shad (bunyi S tebal dan bulat)', guide: 'Kepala lonjong tertutup dengan mangkuk besar tanpa titik.' },
+        { id: 'dhad', char: 'ض', name: 'Dhad', baseSound: 'Dh', sound: 'Dhad (bunyi D tebal dari sisi lidah)', guide: 'Seperti huruf Shad, dengan SATU titik di atas kepalanya.' },
+        { id: 'tha', char: 'ط', name: 'Tha', baseSound: 'Th', sound: 'Tha (bunyi T tebal dan mantap)', guide: 'Kepala lonjong dengan satu tiang tegak di atasnya tanpa titik.' },
+        { id: 'zha', char: 'ظ', name: 'Zha', baseSound: 'Zh', sound: 'Zha (ujung lidah di gigi, bunyi tebal)', guide: 'Seperti huruf Tha, dengan SATU titik di samping tiangnya.' },
+        { id: 'ain', char: 'ع', name: 'Ain', baseSound: '‘A', sound: 'Ain (suara A dari tengah tenggorokan)', guide: 'Kepala kecil terbuka ke kanan dengan perut besar tanpa titik.' },
+        { id: 'ghain', char: 'غ', name: 'Ghain', baseSound: 'Gh', sound: 'Ghain (seperti berkumur lembut)', guide: 'Seperti huruf Ain, dengan SATU titik di atas kepala.' },
+        { id: 'fa', char: 'ف', name: 'Fa', baseSound: 'F', sound: 'Fa (bibir bawah menyentuh gigi atas)', guide: 'Kepala bulat kecil mendatar dengan SATU titik di atas.' },
+        { id: 'qaf', char: 'ق', name: 'Qaf', baseSound: 'Q', sound: 'Qaf (bunyi K dari pangkal lidah dalam)', guide: 'Kepala bulat dengan mangkuk dalam dan DUA titik di atas.' },
+        { id: 'kaf', char: 'ك', name: 'Kaf', baseSound: 'K', sound: 'Kaf (seperti K pada Kaki)', guide: 'Tegak lalu mendatar dengan tanda hamzah kecil di tengah.' },
+        { id: 'lam', char: 'ل', name: 'Lam', baseSound: 'L', sound: 'Lam (seperti L pada Lampu)', guide: 'Tiang tinggi tegak melengkung di bawah seperti gagang payung.' },
+        { id: 'mim', char: 'م', name: 'Mim', baseSound: 'M', sound: 'Mim (seperti M pada Mata)', guide: 'Kepala bulat kecil dengan ekor lurus turun ke bawah.' },
+        { id: 'nun', char: 'ن', name: 'Nun', baseSound: 'N', sound: 'Nun (seperti N pada Nama)', guide: 'Mangkuk bundar dengan SATU titik di tengah atas.' },
+        { id: 'wau', char: 'و', name: 'Wau', baseSound: 'W', sound: 'Wau (seperti W pada Wajah)', guide: 'Kepala bulat kecil dengan ekor melengkung ke kiri.' },
+        { id: 'ha_besar', char: 'ه', name: 'Ha', baseSound: 'H', sound: 'Ha (suara H dari dada/pangkal tenggorokan)', guide: 'Bentuk lingkaran simpul seperti pita tanpa titik.' },
+        { id: 'ya', char: 'ي', name: 'Ya', baseSound: 'Y', sound: 'Ya (seperti Y pada Yakin)', guide: 'Melengkung seperti angsa dengan DUA titik di bawah.' }
+      ];
+
+      // =========================================================================
+      // DATABASE LEVEL 3: PERUBAHAN BENTUK 28 HURUF SAMBUNG & CONTOH KATA ARAB
+      // Kaidah: 6 huruf (ا د ذ ر ز و) tidak menyambung ke huruf sesudahnya (kiri)
+      // =========================================================================
+      const JOINED_LETTERS_DATA = {
+        alif: {
+          canConnectLeft: false,
+          forms: { isolated: 'ا', initial: 'ا', medial: 'ـا', final: 'ـا' },
+          ruleNote: 'Huruf Alif (ا) hanya dapat disambung dari sebelah kanan dan TIDAK dapat menyambung ke huruf sesudahnya (sebelah kiri).',
+          examples: [
+            { arabic: 'أَسَدٌ', translit: 'Asadun', meaning: 'Singa', posLabel: 'Di Awal Kata (Terpisah)', audioId: 'kata_asadun' },
+            { arabic: 'بَابٌ', translit: 'Bābun', meaning: 'Pintu', posLabel: 'Di Tengah Kata (Sambung Kanan)', audioId: 'kata_babun' },
+            { arabic: 'عَصَا', translit: '‘Ashā', meaning: 'Tongkat', posLabel: 'Di Akhir Kata (Sambung Kanan)', audioId: 'kata_asha' }
+          ]
+        },
+        ba: {
+          canConnectLeft: true,
+          forms: { isolated: 'ب', initial: 'بـ', medial: 'ـبـ', final: 'ـب' },
+          ruleNote: 'Huruf Ba (ب) dapat menyambung ke kanan maupun ke kiri. Di awal dan tengah kata, lengkung kirinya membuka untuk menyambung.',
+          examples: [
+            { arabic: 'بَيْتٌ', translit: 'Baytun', meaning: 'Rumah', posLabel: 'Di Awal Kata', audioId: 'kata_baytun' },
+            { arabic: 'جَبَلٌ', translit: 'Jabalun', meaning: 'Gunung', posLabel: 'Di Tengah Kata', audioId: 'kata_jabalun' },
+            { arabic: 'كِتَابٌ', translit: 'Kitābun', meaning: 'Buku', posLabel: 'Di Akhir Kata', audioId: 'kata_kitabun' }
+          ]
+        },
+        ta: {
+          canConnectLeft: true,
+          forms: { isolated: 'ت', initial: 'تـ', medial: 'ـتـ', final: 'ـت' },
+          ruleNote: 'Huruf Ta (ت) dapat menyambung dari kedua sisi dengan mempertahankan dua titik di atas.',
+          examples: [
+            { arabic: 'تَمْرٌ', translit: 'Tamrun', meaning: 'Kurma', posLabel: 'Di Awal Kata', audioId: 'kata_tamrun' },
+            { arabic: 'مَكْتَبٌ', translit: 'Maktabun', meaning: 'Meja', posLabel: 'Di Tengah Kata', audioId: 'kata_maktabun' },
+            { arabic: 'بِنْتٌ', translit: 'Bintun', meaning: 'Anak Perempuan', posLabel: 'Di Akhir Kata', audioId: 'kata_bintun' }
+          ]
+        },
+        tsa: {
+          canConnectLeft: true,
+          forms: { isolated: 'ث', initial: 'ثـ', medial: 'ـثـ', final: 'ـث' },
+          ruleNote: 'Huruf Tsa (ث) memiliki empat bentuk posisi lengkap dengan tiga titik di atas.',
+          examples: [
+            { arabic: 'ثَوْبٌ', translit: 'Tsawbun', meaning: 'Pakaian', posLabel: 'Di Awal Kata', audioId: 'kata_tsawbun' },
+            { arabic: 'مُثَلَّثٌ', translit: 'Mutsallatsun', meaning: 'Segitiga', posLabel: 'Di Tengah & Akhir', audioId: 'kata_mutsallatsun' },
+            { arabic: 'بَحْثٌ', translit: 'Bahtsun', meaning: 'Pembahasan', posLabel: 'Di Akhir Kata', audioId: 'kata_bahtsun' }
+          ]
+        },
+        jim: {
+          canConnectLeft: true,
+          forms: { isolated: 'ج', initial: 'جـ', medial: 'ـجـ', final: 'ـج' },
+          ruleNote: 'Di awal dan tengah kata, ekor bawah huruf Jim (ج) diratakan agar menyambung ke huruf berikutnya.',
+          examples: [
+            { arabic: 'جَمَلٌ', translit: 'Jamalun', meaning: 'Unta', posLabel: 'Di Awal Kata', audioId: 'kata_jamalun' },
+            { arabic: 'شَجَرَةٌ', translit: 'Syajaratun', meaning: 'Pohon', posLabel: 'Di Tengah Kata', audioId: 'kata_syajaratun' },
+            { arabic: 'ثَلْجٌ', translit: 'Tsaljun', meaning: 'Salju', posLabel: 'Di Akhir Kata', audioId: 'kata_tsaljun' }
+          ]
+        },
+        ha_kecil: {
+          canConnectLeft: true,
+          forms: { isolated: 'ح', initial: 'حـ', medial: 'ـحـ', final: 'ـح' },
+          ruleNote: 'Huruf Ha (ح) berubah rata di awal dan tengah kata tanpa titik, lalu kembali melengkung di akhir kata.',
+          examples: [
+            { arabic: 'حَلِيبٌ', translit: 'Halībun', meaning: 'Susu', posLabel: 'Di Awal Kata', audioId: 'kata_halibun' },
+            { arabic: 'بَحْرٌ', translit: 'Bahrun', meaning: 'Laut', posLabel: 'Di Tengah Kata', audioId: 'kata_bahrun' },
+            { arabic: 'مِفْتَاحٌ', translit: 'Miftāhun', meaning: 'Kunci', posLabel: 'Di Akhir Kata', audioId: 'kata_miftahun' }
+          ]
+        },
+        kho: {
+          canConnectLeft: true,
+          forms: { isolated: 'خ', initial: 'خـ', medial: 'ـخـ', final: 'ـخ' },
+          ruleNote: 'Huruf Kho (خ) memiliki bentuk sambung seperti Jim dan Ha dengan satu titik di atas.',
+          examples: [
+            { arabic: 'خُبْزٌ', translit: 'Khubzun', meaning: 'Roti', posLabel: 'Di Awal Kata', audioId: 'kata_khubzun' },
+            { arabic: 'نَخْلَةٌ', translit: 'Nakhlatun', meaning: 'Pohon Kurma', posLabel: 'Di Tengah Kata', audioId: 'kata_nakhlatun' },
+            { arabic: 'مَطْبَخٌ', translit: 'Mathbakhun', meaning: 'Dapur', posLabel: 'Di Akhir Kata', audioId: 'kata_mathbakhun' }
+          ]
+        },
+        dal: {
+          canConnectLeft: false,
+          forms: { isolated: 'د', initial: 'د', medial: 'ـد', final: 'ـد' },
+          ruleNote: 'Huruf Dal (د) termasuk 6 huruf yang TIDAK dapat menyambung ke huruf sesudahnya (sebelah kiri). Hanya menerima sambungan dari kanan.',
+          examples: [
+            { arabic: 'دِيكٌ', translit: 'Dīkun', meaning: 'Ayam Jantan', posLabel: 'Di Awal Kata (Terpisah)', audioId: 'kata_dikun' },
+            { arabic: 'مَدْرَسَةٌ', translit: 'Madrasatun', meaning: 'Sekolah', posLabel: 'Di Tengah Kata (Sambung Kanan)', audioId: 'kata_madrasatun' },
+            { arabic: 'يَدٌ', translit: 'Yadun', meaning: 'Tangan', posLabel: 'Di Akhir Kata (Sambung Kanan)', audioId: 'kata_yadun' }
+          ]
+        },
+        dzal: {
+          canConnectLeft: false,
+          forms: { isolated: 'ذ', initial: 'ذ', medial: 'ـذ', final: 'ـذ' },
+          ruleNote: 'Huruf Dzal (ذ) TIDAK dapat menyambung ke huruf sesudahnya (sebelah kiri). Bentuknya hanya berdiri sendiri atau tersambung dari kanan.',
+          examples: [
+            { arabic: 'ذَهَبٌ', translit: 'Dzahabun', meaning: 'Emas', posLabel: 'Di Awal Kata (Terpisah)', audioId: 'kata_dzahabun' },
+            { arabic: 'حِذَاءٌ', translit: 'Hidzā’un', meaning: 'Sepatu', posLabel: 'Di Tengah Kata (Sambung Kanan)', audioId: 'kata_hidzaun' },
+            { arabic: 'تِلْمِيذٌ', translit: 'Tilmīdzun', meaning: 'Murid', posLabel: 'Di Akhir Kata (Sambung Kanan)', audioId: 'kata_tilmidzun' }
+          ]
+        },
+        ra: {
+          canConnectLeft: false,
+          forms: { isolated: 'ر', initial: 'ر', medial: 'ـر', final: 'ـر' },
+          ruleNote: 'Huruf Ra (ر) TIDAK dapat menyambung ke huruf sesudahnya (sebelah kiri). Ekornya tetap melengkung ke bawah.',
+          examples: [
+            { arabic: 'رَأْسٌ', translit: 'Ra’sun', meaning: 'Kepala', posLabel: 'Di Awal Kata (Terpisah)', audioId: 'kata_rasun' },
+            { arabic: 'كُرْسِيٌّ', translit: 'Kursiyyun', meaning: 'Kursi', posLabel: 'Di Tengah Kata (Sambung Kanan)', audioId: 'kata_kursiyyun' },
+            { arabic: 'قَمَرٌ', translit: 'Qamarun', meaning: 'Bulan', posLabel: 'Di Akhir Kata (Sambung Kanan)', audioId: 'kata_qamarun' }
+          ]
+        },
+        zay: {
+          canConnectLeft: false,
+          forms: { isolated: 'ز', initial: 'ز', medial: 'ـز', final: 'ـز' },
+          ruleNote: 'Huruf Zay (ز) TIDAK dapat menyambung ke huruf sesudahnya (sebelah kiri). Hanya menerima sambungan dari kanan.',
+          examples: [
+            { arabic: 'زَهْرَةٌ', translit: 'Zahratun', meaning: 'Bunga', posLabel: 'Di Awal Kata (Terpisah)', audioId: 'kata_zahratun' },
+            { arabic: 'مِيزَانٌ', translit: 'Mīzānun', meaning: 'Timbangan', posLabel: 'Di Tengah Kata (Sambung Kanan)', audioId: 'kata_mizanun' },
+            { arabic: 'مَوْزٌ', translit: 'Mawzun', meaning: 'Pisang', posLabel: 'Di Akhir Kata (Sambung Kanan)', audioId: 'kata_mawzun' }
+          ]
+        },
+        sin: {
+          canConnectLeft: true,
+          forms: { isolated: 'س', initial: 'سـ', medial: 'ـسـ', final: 'ـس' },
+          ruleNote: 'Tiga gigi kecil huruf Sin (س) tetap tampak di awal dan tengah kata, sedangkan mangkuk besarnya muncul di akhir.',
+          examples: [
+            { arabic: 'سَمَكٌ', translit: 'Samakun', meaning: 'Ikan', posLabel: 'Di Awal Kata', audioId: 'kata_samakun' },
+            { arabic: 'مَسْجِدٌ', translit: 'Masjidun', meaning: 'Masjid', posLabel: 'Di Tengah Kata', audioId: 'kata_masjidun' },
+            { arabic: 'شَمْسٌ', translit: 'Syamsun', meaning: 'Matahari', posLabel: 'Di Akhir Kata', audioId: 'kata_syamsun' }
+          ]
+        },
+        syin: {
+          canConnectLeft: true,
+          forms: { isolated: 'ش', initial: 'شـ', medial: 'ـشـ', final: 'ـش' },
+          ruleNote: 'Huruf Syin (ش) menyambung ke kanan dan kiri dengan mempertahankan tiga titik di atas giginya.',
+          examples: [
+            { arabic: 'شَمْسٌ', translit: 'Syamsun', meaning: 'Matahari', posLabel: 'Di Awal Kata', audioId: 'kata_syamsun' },
+            { arabic: 'مِشْمِشٌ', translit: 'Misymisyun', meaning: 'Buah Aprikot', posLabel: 'Di Tengah & Akhir', audioId: 'kata_misymisyun' },
+            { arabic: 'عُشٌّ', translit: '‘Usysyun', meaning: 'Sarang Burung', posLabel: 'Di Akhir Kata', audioId: 'kata_usysyun' }
+          ]
+        },
+        shad: {
+          canConnectLeft: true,
+          forms: { isolated: 'ص', initial: 'صـ', medial: 'ـصـ', final: 'ـص' },
+          ruleNote: 'Kepala lonjong huruf Shad (ص) tetap utuh di semua posisi, dengan gigi kecil penyambung setelahnya.',
+          examples: [
+            { arabic: 'صَبَاحٌ', translit: 'Shabāhun', meaning: 'Pagi Hari', posLabel: 'Di Awal Kata', audioId: 'kata_shabahun' },
+            { arabic: 'عُصْفُورٌ', translit: '‘Ushfūrun', meaning: 'Burung Pipit', posLabel: 'Di Tengah Kata', audioId: 'kata_ushfurun' },
+            { arabic: 'قَمِيصٌ', translit: 'Qamīshun', meaning: 'Kemeja', posLabel: 'Di Akhir Kata', audioId: 'kata_qamishun' }
+          ]
+        },
+        dhad: {
+          canConnectLeft: true,
+          forms: { isolated: 'ض', initial: 'ضـ', medial: 'ـضـ', final: 'ـض' },
+          ruleNote: 'Huruf Dhad (ض) memiliki empat bentuk lengkap dengan satu titik di atas kepala lonjongnya.',
+          examples: [
+            { arabic: 'ضِفْدَعٌ', translit: 'Dhifda‘un', meaning: 'Katak', posLabel: 'Di Awal Kata', audioId: 'kata_dhifdaun' },
+            { arabic: 'أَخْضَرُ', translit: 'Akhdharu', meaning: 'Warna Hijau', posLabel: 'Di Tengah Kata', audioId: 'kata_akhdharu' },
+            { arabic: 'أَرْضٌ', translit: 'Ardhun', meaning: 'Bumi', posLabel: 'Di Akhir Kata', audioId: 'kata_ardhun' }
+          ]
+        },
+        tha: {
+          canConnectLeft: true,
+          forms: { isolated: 'ط', initial: 'طـ', medial: 'ـطـ', final: 'ـط' },
+          ruleNote: 'Huruf Tha (ط) mempertahankan bentuk kepala lonjong dan tiang tegaknya di posisi awal, tengah, maupun akhir.',
+          examples: [
+            { arabic: 'طَائِرٌ', translit: 'Thā’irun', meaning: 'Burung', posLabel: 'Di Awal Kata', audioId: 'kata_thairun' },
+            { arabic: 'مَطَرٌ', translit: 'Matharun', meaning: 'Hujan', posLabel: 'Di Tengah Kata', audioId: 'kata_matharun' },
+            { arabic: 'قِطٌّ', translit: 'Qiththun', meaning: 'Kucing', posLabel: 'Di Akhir Kata', audioId: 'kata_qiththun' }
+          ]
+        },
+        zha: {
+          canConnectLeft: true,
+          forms: { isolated: 'ظ', initial: 'ظـ', medial: 'ـظـ', final: 'ـظ' },
+          ruleNote: 'Huruf Zha (ظ) menyambung ke kedua arah dengan mempertahankan tiang tegak dan satu titik di atas.',
+          examples: [
+            { arabic: 'ظَرْفٌ', translit: 'Zharfun', meaning: 'Amplop', posLabel: 'Di Awal Kata', audioId: 'kata_zharfun' },
+            { arabic: 'مِظَلَّةٌ', translit: 'Mizhallatun', meaning: 'Payung', posLabel: 'Di Tengah Kata', audioId: 'kata_mizhallatun' },
+            { arabic: 'حَفِظَ', translit: 'Hafizha', meaning: 'Menghafal', posLabel: 'Di Akhir Kata', audioId: 'kata_hafizha' }
+          ]
+        },
+        ain: {
+          canConnectLeft: true,
+          forms: { isolated: 'ع', initial: 'عـ', medial: 'ـعـ', final: 'ـع' },
+          ruleNote: 'Perhatikan perubahan unik Ain (ع): terbuka di awal (عـ), tertutup segitiga di tengah (ـعـ) dan akhir (ـع).',
+          examples: [
+            { arabic: 'عَيْنٌ', translit: '‘Aynun', meaning: 'Mata', posLabel: 'Di Awal Kata', audioId: 'kata_aynun' },
+            { arabic: 'مَلْعَقَةٌ', translit: 'Mal‘aqatun', meaning: 'Sendok', posLabel: 'Di Tengah Kata', audioId: 'kata_malaqatun' },
+            { arabic: 'إِصْبَعٌ', translit: 'Ishba‘un', meaning: 'Jari', posLabel: 'Di Akhir Kata', audioId: 'kata_ishbaun' }
+          ]
+        },
+        ghain: {
+          canConnectLeft: true,
+          forms: { isolated: 'غ', initial: 'غـ', medial: 'ـغـ', final: 'ـغ' },
+          ruleNote: 'Seperti Ain, kepala Ghain (غ) tertutup rapat saat berada di tengah (ـغـ) dan akhir (ـغ) dengan satu titik di atas.',
+          examples: [
+            { arabic: 'غَزَالٌ', translit: 'Ghazālun', meaning: 'Rusa', posLabel: 'Di Awal Kata', audioId: 'kata_ghazalun' },
+            { arabic: 'بَبْغَاءُ', translit: 'Babghā’u', meaning: 'Burung Beo', posLabel: 'Di Tengah Kata', audioId: 'kata_babghau' },
+            { arabic: 'صَمْغٌ', translit: 'Shamghun', meaning: 'Lem', posLabel: 'Di Akhir Kata', audioId: 'kata_shamghun' }
+          ]
+        },
+        fa: {
+          canConnectLeft: true,
+          forms: { isolated: 'ف', initial: 'فـ', medial: 'ـفـ', final: 'ـف' },
+          ruleNote: 'Huruf Fa (ف) memiliki leher pendek di awal kata dan kepala bulat menyambung di tengah maupun akhir.',
+          examples: [
+            { arabic: 'فِيلٌ', translit: 'Fīlun', meaning: 'Gajah', posLabel: 'Di Awal Kata', audioId: 'kata_filun' },
+            { arabic: 'تُفَّاحٌ', translit: 'Tuffāhun', meaning: 'Apel', posLabel: 'Di Tengah Kata', audioId: 'kata_tuffahun' },
+            { arabic: 'أَنْفٌ', translit: 'Anfun', meaning: 'Hidung', posLabel: 'Di Akhir Kata', audioId: 'kata_anfun' }
+          ]
+        },
+        qaf: {
+          canConnectLeft: true,
+          forms: { isolated: 'ق', initial: 'قـ', medial: 'ـقـ', final: 'ـق' },
+          ruleNote: 'Huruf Qaf (ق) datar di awal dan tengah dengan dua titik di atas, lalu kembali bermangkuk dalam di akhir.',
+          examples: [
+            { arabic: 'قَلَمٌ', translit: 'Qalamun', meaning: 'Pena', posLabel: 'Di Awal Kata', audioId: 'kata_qalamun' },
+            { arabic: 'بَقَرَةٌ', translit: 'Baqaratun', meaning: 'Sapi', posLabel: 'Di Tengah Kata', audioId: 'kata_baqaratun' },
+            { arabic: 'طَبَقٌ', translit: 'Thabaqun', meaning: 'Piring', posLabel: 'Di Akhir Kata', audioId: 'kata_thabaqun' }
+          ]
+        },
+        kaf: {
+          canConnectLeft: true,
+          forms: { isolated: 'ك', initial: 'كـ', medial: 'ـكـ', final: 'ـك' },
+          ruleNote: 'Perhatikan perubahan bentuk Kaf (ك): di awal dan tengah berbentuk garis miring bertingkat (كـ / ـكـ), di akhir kembali seperti tunggal (ـك).',
+          examples: [
+            { arabic: 'كَلْبٌ', translit: 'Kalbun', meaning: 'Anjing', posLabel: 'Di Awal Kata', audioId: 'kata_kalbun' },
+            { arabic: 'سَمَكَةٌ', translit: 'Samakatun', meaning: 'Seekor Ikan', posLabel: 'Di Tengah Kata', audioId: 'kata_samakatun' },
+            { arabic: 'سَمَكٌ', translit: 'Samakun', meaning: 'Ikan', posLabel: 'Di Akhir Kata', audioId: 'kata_samakun' }
+          ]
+        },
+        lam: {
+          canConnectLeft: true,
+          forms: { isolated: 'ل', initial: 'لـ', medial: 'ـلـ', final: 'ـل' },
+          ruleNote: 'Huruf Lam (ل) memiliki tiang tinggi tegak yang dapat menyambung ke kiri dan kanan.',
+          examples: [
+            { arabic: 'لَيْمُونٌ', translit: 'Laymūnun', meaning: 'Lemon', posLabel: 'Di Awal Kata', audioId: 'kata_laymunun' },
+            { arabic: 'قَلَمٌ', translit: 'Qalamun', meaning: 'Pena', posLabel: 'Di Tengah Kata', audioId: 'kata_qalamun' },
+            { arabic: 'جَمَلٌ', translit: 'Jamalun', meaning: 'Unta', posLabel: 'Di Akhir Kata', audioId: 'kata_jamalun' }
+          ]
+        },
+        mim: {
+          canConnectLeft: true,
+          forms: { isolated: 'م', initial: 'مـ', medial: 'ـمـ', final: 'ـم' },
+          ruleNote: 'Kepala bulat huruf Mim (م) menyambung mendatar di awal dan tengah, lalu ekornya turun ke bawah di akhir kata.',
+          examples: [
+            { arabic: 'مَوْزٌ', translit: 'Mawzun', meaning: 'Pisang', posLabel: 'Di Awal Kata', audioId: 'kata_mawzun' },
+            { arabic: 'شَمْسٌ', translit: 'Syamsun', meaning: 'Matahari', posLabel: 'Di Tengah Kata', audioId: 'kata_syamsun' },
+            { arabic: 'قَلَمٌ', translit: 'Qalamun', meaning: 'Pena', posLabel: 'Di Akhir Kata', audioId: 'kata_qalamun' }
+          ]
+        },
+        nun: {
+          canConnectLeft: true,
+          forms: { isolated: 'ن', initial: 'نـ', medial: 'ـنـ', final: 'ـن' },
+          ruleNote: 'Di awal dan tengah kata, Nun (ن) tampak seperti gigi kecil dengan satu titik di atas, lalu bermangkuk dalam di akhir.',
+          examples: [
+            { arabic: 'نَجْمٌ', translit: 'Najmun', meaning: 'Bintang', posLabel: 'Di Awal Kata', audioId: 'kata_najmun' },
+            { arabic: 'بِنْتٌ', translit: 'Bintun', meaning: 'Anak Perempuan', posLabel: 'Di Tengah Kata', audioId: 'kata_bintun' },
+            { arabic: 'لَبَنٌ', translit: 'Labanun', meaning: 'Susu Segar', posLabel: 'Di Akhir Kata', audioId: 'kata_labanun' }
+          ]
+        },
+        wau: {
+          canConnectLeft: false,
+          forms: { isolated: 'و', initial: 'و', medial: 'ـو', final: 'ـو' },
+          ruleNote: 'Huruf Wau (و) termasuk 6 huruf yang TIDAK dapat menyambung ke huruf sesudahnya (sebelah kiri). Hanya menerima sambungan dari kanan.',
+          examples: [
+            { arabic: 'وَرْدَةٌ', translit: 'Wardatun', meaning: 'Bunga Mawar', posLabel: 'Di Awal Kata (Terpisah)', audioId: 'kata_wardatun' },
+            { arabic: 'حَوْضٌ', translit: 'Hawdhun', meaning: 'Kolam', posLabel: 'Di Tengah Kata (Sambung Kanan)', audioId: 'kata_hawdhun' },
+            { arabic: 'دَلْوٌ', translit: 'Dalwun', meaning: 'Ember', posLabel: 'Di Akhir Kata (Sambung Kanan)', audioId: 'kata_dalwun' }
+          ]
+        },
+        ha_besar: {
+          canConnectLeft: true,
+          forms: { isolated: 'ه', initial: 'هـ', medial: 'ـهـ', final: 'ـه' },
+          ruleNote: 'Huruf Ha (ه) memiliki bentuk indah di setiap posisi: simpul awal (هـ), pita tengah (ـهـ), dan bendera kecil di akhir (ـه).',
+          examples: [
+            { arabic: 'هِلَالٌ', translit: 'Hilālun', meaning: 'Bulan Sabit', posLabel: 'Di Awal Kata', audioId: 'kata_hilalun' },
+            { arabic: 'نَهْرٌ', translit: 'Nahrun', meaning: 'Sungai', posLabel: 'Di Tengah Kata', audioId: 'kata_nahrun' },
+            { arabic: 'وَجْهٌ', translit: 'Wajhun', meaning: 'Wajah', posLabel: 'Di Akhir Kata', audioId: 'kata_wajhun' }
+          ]
+        },
+        ya: {
+          canConnectLeft: true,
+          forms: { isolated: 'ي', initial: 'يـ', medial: 'ـيـ', final: 'ـي' },
+          ruleNote: 'Di awal dan tengah kata, Ya (ي) berbentuk gigi kecil dengan dua titik di bawah, lalu kembali melengkung di akhir.',
+          examples: [
+            { arabic: 'يَدٌ', translit: 'Yadun', meaning: 'Tangan', posLabel: 'Di Awal Kata', audioId: 'kata_yadun' },
+            { arabic: 'بَيْتٌ', translit: 'Baytun', meaning: 'Rumah', posLabel: 'Di Tengah Kata', audioId: 'kata_baytun' },
+            { arabic: 'كُرْسِيٌّ', translit: 'Kursiyyun', meaning: 'Kursi', posLabel: 'Di Akhir Kata', audioId: 'kata_kursiyyun' }
+          ]
+        }
+      };
+
+      // =========================================================================
+      // DATABASE 6 HARAKAT DASAR (SIMBOL MURNI TANPA HURUF BANTU & CONTOH BA)
+      // =========================================================================
+      const HARAKAT_DATA = [
+        {
+          id: 'fathah',
+          name: 'Fathah',
+          mark: 'َ',
+          positionText: 'Garis miring kecil di ATAS huruf',
+          baExample: 'بَ',
+          phonetic: 'BA',
+          vocalHint: 'Membuka mulut menghasilkan bunyi vokal "A"',
+          guide: 'Buka mulutmu dengan riang seperti tersenyum lebar saat mengucapkan "BA".',
+          note: 'Setiap huruf hijaiyah berharakat Fathah dibaca dengan bunyi vokal A.'
+        },
+        {
+          id: 'kasrah',
+          name: 'Kasrah',
+          mark: 'ِ',
+          positionText: 'Garis miring kecil di BAWAH huruf',
+          baExample: 'بِ',
+          phonetic: 'BI',
+          vocalHint: 'Menarik bibir ke samping menghasilkan bunyi vokal "I"',
+          guide: 'Tarik sedikit sudut bibirmu ke samping seperti tersenyum saat mengucapkan "BI".',
+          note: 'Tanda Kasrah selalu berada di bawah huruf dan menghasilkan bunyi vokal I.'
+        },
+        {
+          id: 'dammah',
+          name: 'Dammah',
+          mark: 'ُ',
+          positionText: 'Tanda seperti huruf Wau kecil di ATAS huruf',
+          baExample: 'بُ',
+          phonetic: 'BU',
+          vocalHint: 'Memonyongkan bibir menghasilkan bunyi vokal "U"',
+          guide: 'Bulatkan dan majukan kedua bibirmu ke depan saat mengucapkan "BU".',
+          note: 'Tanda Dammah berada di atas huruf dan menghasilkan bunyi vokal U.'
+        },
+        {
+          id: 'fathatain',
+          name: 'Fathatain',
+          mark: 'ً',
+          positionText: 'Dua garis miring di ATAS huruf (ditambah Alif penyangga)',
+          baExample: 'بًا',
+          phonetic: 'BAN',
+          vocalHint: 'Bunyi vokal "A" ditambah dengung "N" ringan → AN',
+          guide: 'Ucapkan "BA" lalu tutup dengan bunyi "N" ringan di ujung lidah menjadi "BAN".',
+          note: 'Kaidah Arab: Huruf bertanwin Fathatain dibaca AN dan ditulis dengan Alif penyangga di kirinya.'
+        },
+        {
+          id: 'kasratain',
+          name: 'Kasratain',
+          mark: 'ٍ',
+          positionText: 'Dua garis miring di BAWAH huruf',
+          baExample: 'بٍ',
+          phonetic: 'BIN',
+          vocalHint: 'Bunyi vokal "I" ditambah dengung "N" ringan → IN',
+          guide: 'Ucapkan "BI" lalu tutup dengan bunyi "N" ringan menjadi "BIN".',
+          note: 'Dua garis Kasratain berada di bawah huruf dan dibaca dengan akhiran bunyi IN.'
+        },
+        {
+          id: 'dammatain',
+          name: 'Dammatain',
+          mark: 'ٌ',
+          positionText: 'Dua tanda Dammah di ATAS huruf',
+          baExample: 'بٌ',
+          phonetic: 'BUN',
+          vocalHint: 'Bunyi vokal "U" ditambah dengung "N" ringan → UN',
+          guide: 'Ucapkan "BU" lalu tutup dengan bunyi "N" ringan menjadi "BUN".',
+          note: 'Tanda Dammatain berada di atas huruf dan dibaca dengan akhiran bunyi UN.'
+        }
+      ];
+
+      /**
+       * Merender simbol harakat asli dalam bentuk vektor kaligrafi murni
+       * dilengkapi garis bantu posisi huruf (baseline) putus-putus horizontal
+       * agar siswa dapat membedakan letak harakat di ATAS dan di BAWAH garis.
+       */
+      function renderPureHarakatSvg(harakatId, colorHex = '#15803D', sizeClass = 'w-20 h-16') {
+        const stroke = colorHex;
+        const guideLine = `<line x1="14" y1="44" x2="86" y2="44" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />`;
+        const guideLineWide = `<line x1="14" y1="46" x2="106" y2="46" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />`;
+
+        switch (harakatId) {
+          case 'fathah':
+            // Satu garis miring kaligrafi di ATAS garis bantu
+            return `
+              <svg viewBox="0 0 100 84" class="${sizeClass} mx-auto overflow-visible" aria-hidden="true">
+                ${guideLine}
+                <path d="M 70 14 L 30 32" stroke="${stroke}" stroke-width="10" stroke-linecap="round" />
+              </svg>
+            `;
+          case 'kasrah':
+            // Satu garis miring kaligrafi di BAWAH garis bantu
+            return `
+              <svg viewBox="0 0 100 84" class="${sizeClass} mx-auto overflow-visible" aria-hidden="true">
+                ${guideLine}
+                <path d="M 70 56 L 30 74" stroke="${stroke}" stroke-width="10" stroke-linecap="round" />
+              </svg>
+            `;
+          case 'dammah':
+            // Satu waw kecil kaligrafi di ATAS garis bantu
+            return `
+              <svg viewBox="0 0 100 84" class="${sizeClass} mx-auto overflow-visible" aria-hidden="true">
+                ${guideLine}
+                <path d="M 55 24 C 47 24 43 17 48 11 C 52 6 60 9 60 17 C 60 28 49 36 35 40" fill="none" stroke="${stroke}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            `;
+          case 'fathatain':
+            // Dua garis miring sejajar di ATAS garis bantu
+            return `
+              <svg viewBox="0 0 100 84" class="${sizeClass} mx-auto overflow-visible" aria-hidden="true">
+                ${guideLine}
+                <path d="M 70 10 L 30 24" stroke="${stroke}" stroke-width="9" stroke-linecap="round" />
+                <path d="M 70 23 L 30 37" stroke="${stroke}" stroke-width="9" stroke-linecap="round" />
+              </svg>
+            `;
+          case 'kasratain':
+            // Dua garis miring sejajar di BAWAH garis bantu
+            return `
+              <svg viewBox="0 0 100 84" class="${sizeClass} mx-auto overflow-visible" aria-hidden="true">
+                ${guideLine}
+                <path d="M 70 53 L 30 67" stroke="${stroke}" stroke-width="9" stroke-linecap="round" />
+                <path d="M 70 66 L 30 80" stroke="${stroke}" stroke-width="9" stroke-linecap="round" />
+              </svg>
+            `;
+          case 'dammatain':
+            // Dua dammah kaligrafi berdampingan di ATAS garis bantu
+            return `
+              <svg viewBox="0 0 120 84" class="${sizeClass} mx-auto overflow-visible" aria-hidden="true">
+                ${guideLineWide}
+                <path d="M 46 25 C 39 25 36 19 40 13 C 44 8 51 11 51 18 C 51 28 42 36 29 40" fill="none" stroke="${stroke}" stroke-width="8" stroke-linecap="round" />
+                <path d="M 82 25 C 75 25 72 19 76 13 C 80 8 87 11 87 18 C 87 28 78 36 65 40" fill="none" stroke="${stroke}" stroke-width="8" stroke-linecap="round" />
+              </svg>
+            `;
+          default:
+            return '';
+        }
+      }
+
+      // State Aplikasi
+      const appState = {
+        soundEnabled: true,
+        currentRoute: 'beranda',
+        selectedLetterId: 'alif',
+        selectedHarakatId: 'fathah',
+        selectedJoinedLetterId: 'ba',
+        soundLab: {
+          mode: 'explore', // 'explore' | 'challenge'
+          letterId: 'ba',
+          harakatId: 'fathah',
+          challengeTarget: { letterId: 'ba', harakatId: 'fathah' },
+          challengeSolvedCount: 0,
+          challengeFeedback: null // { type: 'success' | 'hint', message: string }
+        },
+        lastAudioStatus: {
+          active: false,
+          isFallback: false,
+          label: '',
+          filePath: ''
+        },
+        developer: {
+          name: 'Tim Guru PAI SD',
+          school: 'Sekolah Dasar Fase A'
+        },
+        quiz: {
+          activeGameId: null, // 'tebak-nama' | 'cari-huruf' | 'cocok-bunyi' | 'tebak-harakat' | 'rangkai-harakat' | 'bentuk-sambung'
+          questions: [],
+          currentIndex: 0,
+          correctCount: 0,
+          selectedOptionIdx: null,
+          answered: false,
+          finished: false
+        },
+        progress: {
+          visitedLevels: ['beranda'],
+          learnedLetters: ['alif'],
+          exploredHarakat: ['fathah'],
+          soundLabCombos: ['ba_fathah'],
+          exploredJoinedLetters: ['ba'],
+          completedQuizzes: [],
+          quizHighScores: {},
+          quizScore: 0,
+          stars: 0
+        }
+      };
+
+      // =========================================================================
+      // DATA 6 JENIS PERMAINAN DI PUSAT LATIHAN (RAMAH SISWA KELAS I-II SD)
+      // =========================================================================
+      const QUIZ_MODES = [
+        {
+          id: 'tebak-nama',
+          icon: '🔤',
+          title: '1. Tebak Nama Huruf',
+          desc: 'Lihat huruf Arab yang muncul, lalu pilih nama hurufnya dengan tepat!',
+          colorClass: 'border-blue-300 bg-blue-50/70'
+        },
+        {
+          id: 'cari-huruf',
+          icon: '🔍',
+          title: '2. Cari Huruf yang Disebutkan',
+          desc: 'Dengarkan atau baca nama hurufnya, lalu temukan bentuk huruf hijaiyahnya!',
+          colorClass: 'border-emerald-300 bg-emerald-50/70'
+        },
+        {
+          id: 'cocok-bunyi',
+          icon: '🔊',
+          title: '3. Cocokkan Huruf dan Bunyi',
+          desc: 'Pasangkan huruf berharakat dengan cara membacanya yang benar!',
+          colorClass: 'border-yellow-400 bg-yellow-50/70'
+        },
+        {
+          id: 'tebak-harakat',
+          icon: '🎵',
+          title: '4. Tebak Harakat',
+          desc: 'Amati tanda baca pada huruf dan tebak nama harakatnya!',
+          colorClass: 'border-indigo-300 bg-indigo-50/70'
+        },
+        {
+          id: 'rangkai-harakat',
+          icon: '🧪',
+          title: '5. Rangkai Huruf dengan Harakat',
+          desc: 'Pilih hasil gabungan huruf + harakat yang sesuai dengan bunyi yang diminta!',
+          colorClass: 'border-teal-300 bg-teal-50/70'
+        },
+        {
+          id: 'bentuk-sambung',
+          icon: '🔗',
+          title: '6. Kenali Bentuk Huruf Sambung',
+          desc: 'Temukan bentuk huruf hijaiyah saat berada di awal, tengah, atau akhir kata!',
+          colorClass: 'border-amber-300 bg-amber-50/70'
+        }
+      ];
+
+      /**
+       * Menghasilkan kombinasi teks Arab & bunyi Latin secara tepat sesuai kaidah
+       * - Menangani Alif berharakat (أَ / إِ / أُ / أً / إٍ / أٌ) agar terbaca jelas secara Uthmani/Imla'i
+       * - Menambahkan Alif penyangga untuk huruf bertanwin Fathatain (contoh: بًا, دًا, كًا)
+       */
+      function getCombinedSyllable(letterObj, harakatObj) {
+        const lid = letterObj.id;
+        const hid = harakatObj.id;
+
+        // Penentuan Bunyi Latin (Phonetic)
+        const vowelMap = {
+          fathah: 'A',
+          kasrah: 'I',
+          dammah: 'U',
+          fathatain: 'AN',
+          kasratain: 'IN',
+          dammatain: 'UN'
+        };
+        const vowel = vowelMap[hid] || 'A';
+        const phonetic = lid === 'alif' ? vowel : `${letterObj.baseSound}${vowel}`;
+
+        // Penentuan Bentuk Penulisan Arab Sesuai Kaidah
+        let arabicText = `${letterObj.char}${harakatObj.mark}`;
+        let ruleNote = '';
+
+        if (lid === 'alif') {
+          if (hid === 'kasrah' || hid === 'kasratain') {
+            arabicText = `إ${harakatObj.mark}`;
+            ruleNote = 'Huruf Alif berharakat Kasrah/Kasratain ditulis dengan Hamzah di bawah.';
+          } else {
+            arabicText = `أ${harakatObj.mark}`;
+            ruleNote = 'Huruf Alif berharakat ditulis dengan Hamzah di atas.';
+          }
+        } else if (hid === 'fathatain') {
+          arabicText = `${letterObj.char}ًا`;
+          ruleNote = 'Kaidah Tanwin: Fathatain ditambah huruf Alif penyangga di sebelah kirinya.';
+        }
+
+        return {
+          arabicText,
+          phonetic,
+          ruleNote,
+          audioFileName: `${lid}_${hid}.mp3`
+        };
+      }
+
+      // =========================================================================
+      // 1. AUDIO MANAGER MODULAR (SIAP ASET MP3 GITHUB + SMART FALLBACK AMAN)
+      // =========================================================================
+      const AudioManager = {
+        currentAudio: null,
+
+        play(filePath, label, fallbackFreq = 523.25) {
+          if (!appState.soundEnabled) {
+            showToast('🔇 Suara sedang dinonaktifkan. Aktifkan tombol Suara di atas.');
+            return;
+          }
+
+          if (this.currentAudio) {
+            try {
+              this.currentAudio.pause();
+              this.currentAudio.currentTime = 0;
+            } catch (e) {}
+          }
+
+          try {
+            const audio = new Audio(filePath);
+            this.currentAudio = audio;
+
+            const onMissingOrError = () => {
+              appState.lastAudioStatus = {
+                active: true,
+                isFallback: true,
+                label,
+                filePath
+              };
+              refreshAudioBanners();
+              this.playFallbackChime(fallbackFreq);
+            };
+
+            audio.addEventListener('playing', () => {
+              appState.lastAudioStatus = {
+                active: true,
+                isFallback: false,
+                label,
+                filePath
+              };
+              refreshAudioBanners();
+            });
+
+            audio.addEventListener('error', onMissingOrError);
+
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(onMissingOrError);
+            }
+          } catch (err) {
+            appState.lastAudioStatus = {
+              active: true,
+              isFallback: true,
+              label,
+              filePath
+            };
+            refreshAudioBanners();
+            this.playFallbackChime(fallbackFreq);
+          }
+        },
+
+        playFallbackChime(freq = 523.25) {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.34);
+          } catch (e) {}
+        }
+      };
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(appState.progress));
+        } catch (e) {}
+      }
+
+      function markLevelVisited(levelId) {
+        if (!Array.isArray(appState.progress.visitedLevels)) {
+          appState.progress.visitedLevels = [];
+        }
+        if (!appState.progress.visitedLevels.includes(levelId)) {
+          appState.progress.visitedLevels.push(levelId);
+          saveProgress();
+        }
+      }
+
+      function markLetterLearned(letterId) {
+        if (!Array.isArray(appState.progress.learnedLetters)) {
+          appState.progress.learnedLetters = [];
+        }
+        if (!appState.progress.learnedLetters.includes(letterId)) {
+          appState.progress.learnedLetters.push(letterId);
+          saveProgress();
+        }
+      }
+
+      function navigateTo(route) {
+        appState.currentRoute = route;
+        markLevelVisited(route);
+
+        const viewBeranda = document.getElementById('view-beranda');
+        const workspaceShell = document.getElementById('workspace-shell');
+
+        if (route === 'beranda') {
+          if (viewBeranda) viewBeranda.classList.remove('hidden');
+          if (workspaceShell) workspaceShell.classList.add('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        if (viewBeranda) viewBeranda.classList.add('hidden');
+        if (workspaceShell) workspaceShell.classList.remove('hidden');
+
+        // Perbarui sorotan tab navigasi aktif
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          const isMatch = tab.getAttribute('data-nav-tab') === route;
+          if (isMatch) {
+            tab.classList.remove('bg-blue-800', 'text-blue-100', 'hover:bg-blue-700');
+            tab.classList.add('bg-yellow-400', 'text-blue-950', 'shadow');
+            tab.setAttribute('aria-current', 'page');
+          } else {
+            tab.classList.remove('bg-yellow-400', 'text-blue-950', 'shadow');
+            tab.classList.add('bg-blue-800', 'text-blue-100', 'hover:bg-blue-700');
+            tab.removeAttribute('aria-current');
+          }
+        });
+
+        if (route === 'level-1') {
+          renderLevel1View();
+        } else if (route === 'harakat') {
+          renderHarakatLabView();
+        } else if (route === 'level-2') {
+          renderLevel2SoundLabView();
+        } else if (route === 'level-3') {
+          renderLevel3JoinedView();
+        } else if (route === 'latihan') {
+          renderPracticeCenterView();
+        } else if (route === 'progres') {
+          renderProgressView();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================================
+      // 5. RENDERER LEVEL 1: MENGENAL 28 HURUF HIJAIYAH TUNGGAL
+      // =========================================================================
+      function renderLevel1View() {
+        const viewport = document.getElementById('module-viewport');
+        const selected = HIJAIYAH_DATA.find((item) => item.id === appState.selectedLetterId) || HIJAIYAH_DATA[0];
+        const learnedCount = appState.progress.learnedLetters.length;
+
+        const gridTilesHtml = HIJAIYAH_DATA.map((item, idx) => {
+          const isSelected = item.id === selected.id;
+          const isLearned = appState.progress.learnedLetters.includes(item.id);
+          return `
+            <button
+              type="button"
+              data-select-letter="${item.id}"
+              aria-pressed="${isSelected}"
+              aria-label="Huruf ${item.name}"
+              class="letter-tile flex flex-col items-center justify-center p-2 sm:p-2.5 ${isSelected ? 'is-selected' : ''} ${isLearned ? 'is-learned' : ''}"
+            >
+              <span class="text-[11px] font-extrabold text-slate-400 self-start leading-none">${idx + 1}</span>
+              <span dir="rtl" lang="ar" class="font-arabic text-3xl sm:text-4xl font-bold text-blue-950 my-0.5 leading-snug">
+                ${item.char}
+              </span>
+              <span class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-blue-950' : 'text-slate-600'}">
+                ${item.name}
+              </span>
+              ${isLearned ? '<span class="absolute top-2 right-2 text-xs text-emerald-600 font-black" title="Sudah dipelajari">✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        viewport.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header Level 1 -->
+            <div class="bg-blue-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-yellow-400 text-blue-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                  <span>LEVEL 1</span>
+                  <span>•</span>
+                  <span>28 HURUF HIJAIYAH TUNGGAL</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black mt-2">Mengenal Huruf Hijaiyah</h1>
+                <p class="text-blue-100 text-sm sm:text-base font-semibold mt-1">
+                  Sentuh salah satu huruf di papan kanan ke kiri untuk melihat bentuk dan mendengar bunyinya.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="bg-blue-950/70 border border-blue-700 px-4 py-2.5 rounded-2xl text-center">
+                  <div class="text-xs font-extrabold text-blue-200">Huruf Dipelajari</div>
+                  <div class="text-xl font-black text-yellow-300">${learnedCount} / 28</div>
+                </div>
+                <button type="button" data-navigate="harakat" class="btn-touch btn-3d-yellow px-5 py-3 rounded-2xl text-sm sm:text-base">
+                  <span>Lab Harakat →</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tata Letak IFP & Desktop: Panel Huruf Terpilih di SEBELAH KIRI, Papan 28 Huruf di SEBELAH KANAN -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- KOLOM KIRI (5 Kolom pada IFP/Desktop): Panel Sorotan Huruf Terpilih -->
+              <section aria-live="polite" class="lg:col-span-5 lg:sticky lg:top-28 bg-white rounded-3xl shadow-md border-4 border-blue-900 p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col items-center justify-center bg-yellow-50 border-2 border-yellow-400 rounded-3xl px-5 py-6 text-center animate-pop-in">
+                  <span class="text-xs font-black uppercase tracking-wider bg-blue-900 text-yellow-300 px-3.5 py-1 rounded-full">
+                    Huruf Terpilih
+                  </span>
+                  <div class="min-h-[140px] flex items-center justify-center my-2">
+                    <span dir="rtl" lang="ar" class="font-arabic-display text-7xl sm:text-8xl font-bold text-blue-950">
+                      ${selected.char}
+                    </span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">${selected.name}</div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5">
+                  <div class="text-xs font-extrabold uppercase text-blue-700">Panduan Bunyi Huruf</div>
+                  <div class="text-lg sm:text-xl font-black text-blue-950 mt-1">${selected.sound}</div>
+                  <p class="text-sm sm:text-base font-bold text-slate-700 mt-2">
+                    💡 <strong>Ciri Bentuk:</strong> ${selected.guide}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  data-play-letter="${selected.id}"
+                  class="btn-touch btn-3d-emerald w-full text-base sm:text-lg py-4 rounded-2xl"
+                >
+                  <span class="text-2xl" aria-hidden="true">🔊</span>
+                  <span>DENGARKAN "${selected.name.toUpperCase()}"</span>
+                </button>
+
+                <div id="audioStatusBannerLevel1">${renderAudioStatusNotice()}</div>
+              </section>
+
+              <!-- KOLOM KANAN (7 Kolom pada IFP/Desktop): Papan 28 Huruf Hijaiyah (RTL) -->
+              <section class="lg:col-span-7 bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h2 class="text-base sm:text-lg font-black text-blue-950">Papan 28 Huruf Hijaiyah (Mulai dari Kanan ⬅️)</h2>
+                  <span class="text-xs font-extrabold text-slate-500">Sentuh kartu huruf</span>
+                </div>
+                <div dir="rtl" class="hijaiyah-grid">
+                  ${gridTilesHtml}
+                </div>
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 6. RENDERER MENU TAMBAHAN: LABORATORIUM HARAKAT
+      // =========================================================================
+      function renderHarakatLabView() {
+        const viewport = document.getElementById('module-viewport');
+        const selected = HARAKAT_DATA.find((h) => h.id === appState.selectedHarakatId) || HARAKAT_DATA[0];
+
+        const cardsHtml = HARAKAT_DATA.map((h) => {
+          const isSelected = h.id === selected.id;
+          return `
+            <button
+              type="button"
+              data-select-harakat="${h.id}"
+              aria-pressed="${isSelected}"
+              class="rounded-2xl p-3 sm:p-4 border-2 transition-all text-center flex flex-col items-center justify-between cursor-pointer ${
+                isSelected
+                  ? 'bg-yellow-300 border-blue-900 shadow-md scale-[1.02]'
+                  : 'bg-white border-slate-200 hover:border-blue-900 hover:bg-blue-50'
+              }"
+            >
+              <div class="w-full flex items-center justify-between text-xs font-extrabold text-slate-500">
+                <span>Simbol</span>
+                <span class="text-amber-500">★</span>
+              </div>
+              <div class="my-2 w-full flex items-center justify-center">
+                ${renderPureHarakatSvg(h.id, isSelected ? '#1E3A8A' : '#15803D', 'w-20 h-16')}
+              </div>
+              <div class="text-sm sm:text-base font-black text-blue-950">${h.name}</div>
+            </button>
+          `;
+        }).join('');
+
+        viewport.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header Lab Harakat -->
+            <div class="bg-emerald-800 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-yellow-400 text-blue-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                  <span>MENU TAMBAHAN</span>
+                  <span>•</span>
+                  <span>6 TANDA BACA DASAR</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black mt-2">Laboratorium Harakat</h1>
+                <p class="text-emerald-100 text-sm sm:text-base font-semibold mt-1">
+                  Pilih salah satu bentuk asli harakat di bawah untuk melihat bagaimana tanda baca mengubah bunyi huruf <strong>Ba (<span class="font-arabic">ب</span>)</strong>.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" data-navigate="level-1" class="btn-touch btn-3d-white px-4 py-2.5 rounded-2xl text-sm">
+                  ← Level 1: Huruf
+                </button>
+                <button type="button" data-navigate="level-2" class="btn-touch btn-3d-yellow px-4 py-2.5 rounded-2xl text-sm">
+                  🧪 Level 2: Sound Lab →
+                </button>
+              </div>
+            </div>
+
+            <!-- Bagian 1: Pilihan 6 Harakat Murni dengan Garis Bantu -->
+            <section class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-base sm:text-lg font-black text-blue-950">1. Pilih Salah Satu Harakat (Bentuk Murni + Garis Bantu):</h2>
+                <span class="text-xs font-extrabold text-slate-500">Garis putus-putus = posisi huruf</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                ${cardsHtml}
+              </div>
+            </section>
+
+            <!-- Bagian 2: Hasil Pengamatan Harakat -->
+            <section aria-live="polite" class="bg-white rounded-3xl shadow-md border-4 border-blue-900 overflow-hidden">
+              <div class="bg-blue-900 text-white px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                  <span>🔬</span>
+                  <span>Hasil Pengamatan Harakat: <span class="text-yellow-300">${selected.name}</span></span>
+                </h2>
+                <span class="text-xs sm:text-sm font-bold bg-blue-800 text-blue-100 px-3 py-1 rounded-full">
+                  ${selected.positionText}
+                </span>
+              </div>
+
+              <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Kotak Simbol Murni & Contoh Huruf Ba -->
+                <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                  <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-center flex flex-col justify-between">
+                    <span class="text-xs font-extrabold uppercase text-slate-500">Simbol Harakat</span>
+                    <div class="harakat-stage-box animate-pop-in">
+                      ${renderPureHarakatSvg(selected.id, '#15803D', 'w-24 h-20')}
+                    </div>
+                    <div class="text-base sm:text-lg font-black text-blue-950">${selected.name}</div>
+                  </div>
+
+                  <div class="bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-4 text-center flex flex-col justify-between">
+                    <span class="text-xs font-extrabold uppercase text-amber-800">Contoh Huruf Ba</span>
+                    <div class="harakat-stage-box animate-pop-in">
+                      <span dir="rtl" lang="ar" class="font-arabic-display text-6xl sm:text-7xl font-bold text-blue-950">
+                        ${selected.baExample}
+                      </span>
+                    </div>
+                    <div class="inline-block bg-blue-900 text-yellow-300 font-black text-sm sm:text-base px-3 py-1 rounded-xl">
+                      Dibaca: ${selected.phonetic}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panduan Bunyi, Catatan Pin dengan Audio Fungsi & Tombol Bunyi -->
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5">
+                    <div class="text-xs font-extrabold uppercase text-blue-700">Panduan Bunyi</div>
+                    <div class="text-lg sm:text-xl font-black text-blue-950 mt-1">${selected.vocalHint}</div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-700 mt-1.5">${selected.guide}</p>
+                  </div>
+
+                  <!-- Kotak Pin dengan Tombol Audio Fungsi Harakat -->
+                  <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-sm font-bold text-emerald-950 flex items-start gap-2">
+                      <span aria-hidden="true">📌</span>
+                      <span>${selected.note}</span>
+                    </p>
+                    <button
+                      type="button"
+                      data-play-harakat-func="${selected.id}"
+                      class="btn-touch bg-white hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-600 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black shrink-0"
+                    >
+                      <span>🔊</span>
+                      <span>Fungsi ${selected.name}</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-play-harakat-ba="${selected.id}"
+                    class="btn-touch btn-3d-emerald w-full text-base sm:text-lg py-4 rounded-2xl"
+                  >
+                    <span class="text-2xl" aria-hidden="true">🔊</span>
+                    <span>DENGARKAN BUNYI "${selected.phonetic}"</span>
+                  </button>
+
+                  <div id="audioStatusBannerHarakat">${renderAudioStatusNotice()}</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 7. RENDERER LEVEL 2: HIJAIYAH SOUND LAB (EKSPLORASI BEBAS & TANTANGAN)
+      // =========================================================================
+      function renderLevel2SoundLabView() {
+        const viewport = document.getElementById('module-viewport');
+        const lab = appState.soundLab;
+        const selectedLetter = HIJAIYAH_DATA.find((l) => l.id === lab.letterId) || HIJAIYAH_DATA[1];
+        const selectedHarakat = HARAKAT_DATA.find((h) => h.id === lab.harakatId) || HARAKAT_DATA[0];
+        const combo = getCombinedSyllable(selectedLetter, selectedHarakat);
+
+        const targetLetter = HIJAIYAH_DATA.find((l) => l.id === lab.challengeTarget.letterId) || HIJAIYAH_DATA[1];
+        const targetHarakat = HARAKAT_DATA.find((h) => h.id === lab.challengeTarget.harakatId) || HARAKAT_DATA[0];
+        const targetCombo = getCombinedSyllable(targetLetter, targetHarakat);
+
+        const lettersButtonsHtml = HIJAIYAH_DATA.map((item) => {
+          const active = item.id === selectedLetter.id;
+          return `
+            <button
+              type="button"
+              data-lab-letter="${item.id}"
+              aria-pressed="${active}"
+              class="rounded-xl p-2 border-2 transition-all flex flex-col items-center justify-center cursor-pointer min-h-[62px] ${
+                active
+                  ? 'bg-yellow-300 border-blue-900 shadow font-black scale-105'
+                  : 'bg-white border-slate-200 hover:border-blue-900 hover:bg-blue-50'
+              }"
+            >
+              <span dir="rtl" lang="ar" class="font-arabic text-2xl sm:text-3xl font-bold text-blue-950 leading-tight">${item.char}</span>
+              <span class="text-[11px] font-extrabold text-slate-600">${item.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        const harakatButtonsHtml = HARAKAT_DATA.map((h) => {
+          const active = h.id === selectedHarakat.id;
+          return `
+            <button
+              type="button"
+              data-lab-harakat="${h.id}"
+              aria-pressed="${active}"
+              class="rounded-2xl p-2.5 border-2 transition-all flex flex-col items-center justify-center cursor-pointer ${
+                active
+                  ? 'bg-emerald-700 text-white border-emerald-900 shadow-md'
+                  : 'bg-white text-blue-950 border-slate-200 hover:border-emerald-700 hover:bg-emerald-50'
+              }"
+            >
+              ${renderPureHarakatSvg(h.id, active ? '#FACC15' : '#15803D', 'w-14 h-12')}
+              <span class="text-xs sm:text-sm font-black mt-1">${h.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        const challengeBannerHtml =
+          lab.mode === 'challenge'
+            ? `
+              <section class="bg-amber-50 border-4 border-yellow-400 rounded-3xl p-5 sm:p-6 shadow-md space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🎯</span>
+                    <div>
+                      <div class="text-xs font-black uppercase text-amber-800">Misi Tantangan Bunyi • Bintang Diraih: ${lab.challengeSolvedCount} ⭐</div>
+                      <h2 class="text-xl sm:text-2xl font-black text-blue-950">
+                        Coba buat bunyi: <span class="bg-blue-900 text-yellow-300 px-3 py-0.5 rounded-xl">"${targetCombo.phonetic}"</span>
+                      </h2>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-lab-play-target class="btn-touch btn-3d-white px-4 py-2.5 rounded-xl text-sm">
+                      <span>🔊</span>
+                      <span>Dengar Soal</span>
+                    </button>
+                    <button type="button" data-lab-new-challenge class="btn-touch bg-blue-900 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-sm font-black">
+                      <span>🔄 Soal Baru</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-yellow-300">
+                  <p class="text-sm font-bold text-slate-700">
+                    Pilih huruf di Area 1 dan harakat di Area 2, lalu tekan tombol periksa!
+                  </p>
+                  <button type="button" data-lab-check-challenge class="btn-touch btn-3d-emerald px-6 py-3 rounded-2xl text-base">
+                    <span>✨ Periksa Jawabanmu</span>
+                  </button>
+                </div>
+
+                ${
+                  lab.challengeFeedback
+                    ? `<div class="p-4 rounded-2xl font-extrabold text-sm sm:text-base ${
+                        lab.challengeFeedback.type === 'success'
+                          ? 'bg-emerald-100 border-2 border-emerald-600 text-emerald-950'
+                          : 'bg-blue-100 border-2 border-blue-600 text-blue-950'
+                      }">
+                        ${lab.challengeFeedback.message}
+                      </div>`
+                    : ''
+                }
+              </section>
+            `
+            : '';
+
+        viewport.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header Level 2 -->
+            <div class="bg-blue-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-yellow-400 text-blue-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                  <span>LEVEL 2 • FITUR UNGGULAN</span>
+                  <span>•</span>
+                  <span>HIJAIYAH SOUND LAB</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black mt-2">Laboratorium Percobaan Bunyi</h1>
+                <p class="text-blue-100 text-sm sm:text-base font-semibold mt-1">
+                  Gabungkan huruf hijaiyah dengan harakat pilihanmu dan dengarkan perubahan bunyinya secara otomatis!
+                </p>
+              </div>
+
+              <!-- Switcher Mode Eksplorasi vs Tantangan -->
+              <div class="flex flex-wrap items-center gap-2 bg-blue-950/70 p-2 rounded-2xl border border-blue-700">
+                <button
+                  type="button"
+                  data-lab-mode="explore"
+                  class="btn-touch px-4 py-2.5 rounded-xl text-sm font-black ${
+                    lab.mode === 'explore' ? 'bg-yellow-400 text-blue-950' : 'text-blue-200 hover:bg-blue-800'
+                  }"
+                >
+                  <span>🧪 Eksplorasi Bebas</span>
+                </button>
+                <button
+                  type="button"
+                  data-lab-mode="challenge"
+                  class="btn-touch px-4 py-2.5 rounded-xl text-sm font-black ${
+                    lab.mode === 'challenge' ? 'bg-yellow-400 text-blue-950' : 'text-blue-200 hover:bg-blue-800'
+                  }"
+                >
+                  <span>🎯 Mode Tantangan</span>
+                </button>
+              </div>
+            </div>
+
+            ${challengeBannerHtml}
+
+            <!-- AREA 1 & AREA 2: PILIH HURUF & PILIH HARAKAT DI BAGIAN ATAS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- AREA 1: PILIH HURUF HIJAIYAH -->
+              <section class="lg:col-span-7 bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-base sm:text-lg font-black text-blue-950">AREA 1: Pilih Huruf Hijaiyah (Kanan ⬅️)</h2>
+                  <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">${selectedLetter.name}</span>
+                </div>
+                <div dir="rtl" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                  ${lettersButtonsHtml}
+                </div>
+              </section>
+
+              <!-- AREA 2: PILIH HARAKAT -->
+              <section class="lg:col-span-5 bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-base sm:text-lg font-black text-blue-950">AREA 2: Pilih Harakat</h2>
+                  <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">${selectedHarakat.name}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  ${harakatButtonsHtml}
+                </div>
+              </section>
+            </div>
+
+            <!-- AREA 3: HASIL PERCOBAAN OTOMATIS DI BAGIAN BAWAH (ANTI-TUMPANG-TINDIH) -->
+            <section aria-live="polite" class="bg-white rounded-3xl shadow-lg border-4 border-emerald-700 p-5 sm:p-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="text-xs sm:text-sm font-black uppercase tracking-wider bg-emerald-700 text-white px-3.5 py-1 rounded-full">
+                  AREA 3 • HASIL PERCOBAAN OTOMATIS
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-600">
+                  Kombinasi: <strong>${selectedLetter.name}</strong> + <strong>${selectedHarakat.name}</strong>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Kartu Visual Hasil dengan Jarak Vertikal Lega Anti-Tumpang-Tindih -->
+                <div class="lg:col-span-5 bg-yellow-50 border-2 border-yellow-400 rounded-3xl p-5 sm:p-6 text-center animate-pop-in flex flex-col items-center justify-between gap-3">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-600 bg-white/80 px-3 py-1 rounded-full border border-yellow-300">
+                    ${selectedLetter.name} (<span class="font-arabic">${selectedLetter.char}</span>) + ${selectedHarakat.name}
+                  </div>
+                  <div class="min-h-[145px] w-full flex items-center justify-center py-2">
+                    <span dir="rtl" lang="ar" class="font-arabic-display text-7xl sm:text-8xl font-bold text-blue-950">
+                      ${combo.arabicText}
+                    </span>
+                  </div>
+                  <div class="inline-block bg-blue-900 text-yellow-300 text-xl sm:text-2xl font-black px-5 py-1.5 rounded-2xl shadow-sm">
+                    Bunyi: ${combo.phonetic}
+                  </div>
+                </div>
+
+                <!-- Tombol Audio & Penjelasan Kaidah -->
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div class="text-base sm:text-lg font-black text-blue-950">
+                      Huruf <span class="text-emerald-700">${selectedLetter.name}</span> berharakat <span class="text-emerald-700">${selectedHarakat.name}</span> dibaca <span class="underline decoration-yellow-400 decoration-4">"${combo.phonetic}"</span>.
+                    </div>
+                    ${
+                      combo.ruleNote
+                        ? `<p class="text-sm font-bold text-amber-900 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl">📌 ${combo.ruleNote}</p>`
+                        : `<p class="text-sm font-semibold text-slate-600">${selectedHarakat.vocalHint}</p>`
+                    }
+                  </div>
+
+                  <button
+                    type="button"
+                    data-lab-play-result
+                    class="btn-touch btn-3d-emerald w-full text-base sm:text-lg py-4 rounded-2xl"
+                  >
+                    <span class="text-2xl" aria-hidden="true">🔊</span>
+                    <span>DENGARKAN BUNYI "${combo.phonetic}"</span>
+                  </button>
+
+                  <div id="audioStatusBannerLab">${renderAudioStatusNotice()}</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 7B. RENDERER LEVEL 3: PERUBAHAN BENTUK HURUF KETIKA DISAMBUNG
+      // =========================================================================
+      function renderLevel3JoinedView() {
+        const viewport = document.getElementById('module-viewport');
+        const selectedLetter = HIJAIYAH_DATA.find((l) => l.id === appState.selectedJoinedLetterId) || HIJAIYAH_DATA[1];
+        const joinedInfo = JOINED_LETTERS_DATA[selectedLetter.id] || JOINED_LETTERS_DATA.ba;
+        const exploredCount = (appState.progress.exploredJoinedLetters || []).length;
+
+        const nonConnectingIds = ['alif', 'dal', 'dzal', 'ra', 'zay', 'wau'];
+
+        const gridTilesHtml = HIJAIYAH_DATA.map((item) => {
+          const isSelected = item.id === selectedLetter.id;
+          const isExplored = (appState.progress.exploredJoinedLetters || []).includes(item.id);
+          const isNonConnector = nonConnectingIds.includes(item.id);
+
+          return `
+            <button
+              type="button"
+              data-select-joined="${item.id}"
+              aria-pressed="${isSelected}"
+              aria-label="Bentuk sambung huruf ${item.name}"
+              class="letter-tile flex flex-col items-center justify-center p-2 sm:p-2.5 ${isSelected ? 'is-selected' : ''} ${isExplored ? 'is-learned' : ''}"
+            >
+              <span class="w-full flex items-center justify-between text-[10px] font-black leading-none">
+                <span class="${isNonConnector ? 'text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded' : 'text-slate-400'}">
+                  ${isNonConnector ? 'Putus Kiri' : '4 Bentuk'}
+                </span>
+                ${isExplored ? '<span class="text-emerald-600">✓</span>' : ''}
+              </span>
+              <span dir="rtl" lang="ar" class="font-arabic text-3xl sm:text-4xl font-bold text-blue-950 my-0.5 leading-snug">
+                ${item.char}
+              </span>
+              <span class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-blue-950' : 'text-slate-600'}">
+                ${item.name}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        // Kartu 4 Posisi Bentuk Huruf (Urutan RTL: Tunggal -> Awal -> Tengah -> Akhir dari kanan ke kiri)
+        const positionCardsHtml = joinedInfo.canConnectLeft
+          ? `
+            <div dir="rtl" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-slate-500">1. Tunggal</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-blue-950">${joinedInfo.forms.isolated}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-slate-600">Berdiri sendiri</span>
+              </div>
+
+              <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-blue-800">2. Awal Kata</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-blue-900">${joinedInfo.forms.initial}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-blue-800">Menyambung ke kiri</span>
+              </div>
+
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-emerald-800">3. Tengah Kata</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-emerald-800">${joinedInfo.forms.medial}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-emerald-800">Sambung kanan & kiri</span>
+              </div>
+
+              <div class="bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-amber-800">4. Akhir Kata</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-blue-950">${joinedInfo.forms.final}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-amber-900">Menyambung dari kanan</span>
+              </div>
+            </div>
+          `
+          : `
+            <div dir="rtl" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-slate-500">1. Tunggal</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-blue-950">${joinedInfo.forms.isolated}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-slate-600">Berdiri sendiri</span>
+              </div>
+
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-amber-800">2. Di Awal Kata</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-amber-900">${joinedInfo.forms.initial}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-amber-900">Tetap terpisah ke kiri</span>
+              </div>
+
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-amber-800">3. Di Tengah Kata</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-amber-900">${joinedInfo.forms.medial}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-amber-900">Sambung kanan saja</span>
+              </div>
+
+              <div class="bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-3.5 text-center flex flex-col justify-between">
+                <span dir="ltr" class="text-xs font-black uppercase text-amber-800">4. Di Akhir Kata</span>
+                <div class="min-h-[96px] flex items-center justify-center">
+                  <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-blue-950">${joinedInfo.forms.final}</span>
+                </div>
+                <span dir="ltr" class="text-xs font-bold text-amber-900">Sambung kanan saja</span>
+              </div>
+            </div>
+          `;
+
+        const examplesHtml = joinedInfo.examples.map((ex, index) => `
+          <div class="bg-slate-50 border-2 border-slate-200 hover:border-blue-900 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg">${ex.posLabel}</span>
+              <span class="text-xs font-extrabold text-slate-400">Contoh ${index + 1}</span>
+            </div>
+            <div class="min-h-[96px] flex items-center justify-center bg-white rounded-xl border border-slate-200 py-2 px-3">
+              <span dir="rtl" lang="ar" class="font-arabic-display text-5xl sm:text-6xl font-bold text-blue-950">
+                ${ex.arabic}
+              </span>
+            </div>
+            <div class="text-center">
+              <div class="text-base sm:text-lg font-black text-emerald-700">${ex.translit}</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-600">Artinya: <strong>"${ex.meaning}"</strong></div>
+            </div>
+            <button
+              type="button"
+              data-play-word="${ex.audioId}"
+              data-word-label="${ex.translit} (${ex.meaning})"
+              class="btn-touch btn-3d-emerald w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm"
+            >
+              <span>🔊</span>
+              <span>DENGARKAN KATA</span>
+            </button>
+          </div>
+        `).join('');
+
+        viewport.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header Level 3 -->
+            <div class="bg-blue-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-yellow-400 text-blue-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                  <span>LEVEL 3</span>
+                  <span>•</span>
+                  <span>KAIDAH HURUF HIJAIYAH BERSAMBUNG</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black mt-2">Perubahan Bentuk Huruf Ketika Disambung</h1>
+                <p class="text-blue-100 text-sm sm:text-base font-semibold mt-1">
+                  Pilih salah satu huruf hijaiyah untuk mengamati bentuknya di posisi Tunggal, Awal, Tengah, dan Akhir kata.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="bg-blue-950/70 border border-blue-700 px-4 py-2.5 rounded-2xl text-center">
+                  <div class="text-xs font-extrabold text-blue-200">Huruf Diamati</div>
+                  <div class="text-xl font-black text-yellow-300">${exploredCount} / 28</div>
+                </div>
+                <button type="button" data-navigate="latihan" class="btn-touch btn-3d-yellow px-5 py-3 rounded-2xl text-sm sm:text-base">
+                  <span>Pusat Latihan 🎮 →</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Info Khusus 6 Huruf Non-Sambung Kiri -->
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="text-2xl">💡</span>
+                <p class="text-xs sm:text-sm font-bold text-amber-950">
+                  <strong>Ingat Kaidah Penting:</strong> Ada 6 huruf yang <strong>tidak dapat menyambung ke huruf sesudahnya (kiri)</strong>, yaitu:
+                </p>
+              </div>
+              <div dir="rtl" lang="ar" class="font-arabic text-2xl sm:text-3xl font-bold text-blue-950 bg-white border border-amber-300 px-4 py-1 rounded-xl tracking-widest self-start sm:self-auto">
+                ا &nbsp; د &nbsp; ذ &nbsp; ر &nbsp; ز &nbsp; و
+              </div>
+            </div>
+
+            <!-- Panel Informasi Perubahan Bentuk & Contoh Kata Huruf Terpilih -->
+            <section aria-live="polite" class="bg-white rounded-3xl shadow-lg border-4 border-blue-900 overflow-hidden">
+              <div class="bg-blue-900 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span dir="rtl" lang="ar" class="font-arabic text-3xl sm:text-4xl font-bold bg-yellow-400 text-blue-950 w-12 h-12 rounded-2xl flex items-center justify-center">
+                    ${selectedLetter.char}
+                  </span>
+                  <div>
+                    <h2 class="text-lg sm:text-2xl font-black">Bentuk Sambung Huruf <span class="text-yellow-300">${selectedLetter.name}</span></h2>
+                    <p class="text-xs sm:text-sm text-blue-100 font-bold">Urutan posisi dibaca dari kanan ke kiri (RTL) ⬅️</p>
+                  </div>
+                </div>
+                <span class="text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full ${
+                  joinedInfo.canConnectLeft
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-amber-400 text-blue-950'
+                }">
+                  ${joinedInfo.canConnectLeft ? '✅ Menyambung Kanan & Kiri (4 Bentuk)' : '⚠️ Tidak Menyambung ke Kiri'}
+                </span>
+              </div>
+
+              <div class="p-5 sm:p-6 space-y-6">
+                <!-- 4 Kartu Posisi Bentuk Huruf -->
+                ${positionCardsHtml}
+
+                <!-- Catatan Kaidah Huruf -->
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm sm:text-base font-bold text-blue-950">
+                  📌 ${joinedInfo.ruleNote}
+                </div>
+
+                <!-- 3 Contoh Kata Berharakat & Audio -->
+                <div class="space-y-3">
+                  <h3 class="text-base sm:text-lg font-black text-blue-950 flex items-center gap-2">
+                    <span>📚</span>
+                    <span>Contoh Kata Menggunakan Huruf ${selectedLetter.name}:</span>
+                  </h3>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${examplesHtml}
+                  </div>
+                </div>
+
+                <div id="audioStatusBannerLevel3">${renderAudioStatusNotice()}</div>
+              </div>
+            </section>
+
+            <!-- Papan Pilih 28 Huruf Hijaiyah untuk Diamati -->
+            <section class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-base sm:text-lg font-black text-blue-950">Pilih Huruf Hijaiyah Lainnya (Mulai dari Kanan ⬅️)</h2>
+                <span class="text-xs font-extrabold text-slate-500">Sentuh kartu huruf untuk melihat bentuk sambungnya</span>
+              </div>
+              <div dir="rtl" class="hijaiyah-grid">
+                ${gridTilesHtml}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 7C. GENERATOR & RENDERER PUSAT LATIHAN (6 MODE GAME RAMAH ANAK FASE A)
+      // =========================================================================
+      function pickRandomItems(arr, count, excludeIds = []) {
+        const filtered = arr.filter((item) => !excludeIds.includes(item.id));
+        const copy = [...filtered];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, count);
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildQuizQuestions(gameId) {
+        const totalQuestions = 5;
+        const questions = [];
+        const selectedLetters = pickRandomItems(HIJAIYAH_DATA, totalQuestions);
+
+        for (let i = 0; i < totalQuestions; i++) {
+          const targetLetter = selectedLetters[i];
+          const targetHarakat = HARAKAT_DATA[Math.floor(Math.random() * HARAKAT_DATA.length)];
+          const combo = getCombinedSyllable(targetLetter, targetHarakat);
+
+          if (gameId === 'tebak-nama') {
+            const distractors = pickRandomItems(HIJAIYAH_DATA, 2, [targetLetter.id]);
+            const options = shuffleArray([targetLetter, ...distractors]).map((opt) => ({
+              label: opt.name,
+              sub: opt.sound.split('(')[0].trim(),
+              isArabic: false,
+              isCorrect: opt.id === targetLetter.id
+            }));
+            questions.push({
+              prompt: 'Apa nama huruf hijaiyah di bawah ini?',
+              visualMain: targetLetter.char,
+              visualIsArabic: true,
+              visualSub: 'Amati titik dan lengkung hurufnya ya!',
+              audioPath: AUDIO_CONFIG.getLetterUrl(targetLetter.id),
+              audioLabel: `Huruf ${targetLetter.name}`,
+              options,
+              encouragement: `Huruf ${targetLetter.char} bernama ${targetLetter.name}.`
+            });
+          } else if (gameId === 'cari-huruf') {
+            const distractors = pickRandomItems(HIJAIYAH_DATA, 2, [targetLetter.id]);
+            const options = shuffleArray([targetLetter, ...distractors]).map((opt) => ({
+              label: opt.char,
+              sub: '',
+              isArabic: true,
+              isCorrect: opt.id === targetLetter.id
+            }));
+            questions.push({
+              prompt: `Manakah bentuk huruf "${targetLetter.name}"?`,
+              visualMain: targetLetter.name,
+              visualIsArabic: false,
+              visualSub: targetLetter.guide,
+              audioPath: AUDIO_CONFIG.getLetterUrl(targetLetter.id),
+              audioLabel: `Huruf ${targetLetter.name}`,
+              options,
+              encouragement: `Bentuk huruf ${targetLetter.name} adalah ${targetLetter.char}.`
+            });
+          } else if (gameId === 'cocok-bunyi') {
+            const distractors = pickRandomItems(HIJAIYAH_DATA, 2, [targetLetter.id]).map((d) =>
+              getCombinedSyllable(d, targetHarakat)
+            );
+            const options = shuffleArray([combo, ...distractors]).map((opt) => ({
+              label: opt.phonetic,
+              sub: 'Cara baca',
+              isArabic: false,
+              isCorrect: opt.phonetic === combo.phonetic
+            }));
+            questions.push({
+              prompt: 'Bagaimana cara membaca huruf berharakat ini?',
+              visualMain: combo.arabicText,
+              visualIsArabic: true,
+              visualSub: `Huruf ${targetLetter.name} + ${targetHarakat.name}`,
+              audioPath: AUDIO_CONFIG.getComboUrl(targetLetter.id, targetHarakat.id),
+              audioLabel: `Bunyi ${combo.phonetic}`,
+              options,
+              encouragement: `${combo.arabicText} dibaca "${combo.phonetic}".`
+            });
+          } else if (gameId === 'tebak-harakat') {
+            const distractors = pickRandomItems(HARAKAT_DATA, 2, [targetHarakat.id]);
+            const options = shuffleArray([targetHarakat, ...distractors]).map((opt) => ({
+              label: opt.name,
+              sub: opt.positionText.split('(')[0].trim(),
+              isArabic: false,
+              isCorrect: opt.id === targetHarakat.id
+            }));
+            questions.push({
+              prompt: 'Tanda baca (harakat) apakah yang dipakai huruf ini?',
+              visualMain: combo.arabicText,
+              visualIsArabic: true,
+              visualSub: `Perhatikan tanda di atas atau di bawah huruf ${targetLetter.name}`,
+              audioPath: AUDIO_CONFIG.getHarakatUrl(targetHarakat.id),
+              audioLabel: `Harakat ${targetHarakat.name}`,
+              options,
+              encouragement: `Tanda pada ${combo.arabicText} adalah harakat ${targetHarakat.name}.`
+            });
+          } else if (gameId === 'rangkai-harakat') {
+            const otherHarakat = pickRandomItems(HARAKAT_DATA, 2, [targetHarakat.id]);
+            const opt1 = getCombinedSyllable(targetLetter, targetHarakat);
+            const opt2 = getCombinedSyllable(targetLetter, otherHarakat[0]);
+            const opt3 = getCombinedSyllable(targetLetter, otherHarakat[1]);
+            const options = shuffleArray([opt1, opt2, opt3]).map((opt) => ({
+              label: opt.arabicText,
+              sub: '',
+              isArabic: true,
+              isCorrect: opt.arabicText === opt1.arabicText
+            }));
+            questions.push({
+              prompt: `Rangkaian manakah yang berbunyi "${combo.phonetic}"?`,
+              visualMain: `${targetLetter.name} + ${targetHarakat.name} = "${combo.phonetic}"`,
+              visualIsArabic: false,
+              visualSub: 'Pilih penulisan huruf dan harakat yang sesuai!',
+              audioPath: AUDIO_CONFIG.getComboUrl(targetLetter.id, targetHarakat.id),
+              audioLabel: `Bunyi ${combo.phonetic}`,
+              options,
+              encouragement: `Bunyi "${combo.phonetic}" ditulis ${combo.arabicText}.`
+            });
+          } else {
+            // 'bentuk-sambung'
+            const posChoices = [
+              { key: 'initial', label: 'Awal Kata' },
+              { key: 'medial', label: 'Tengah Kata' },
+              { key: 'final', label: 'Akhir Kata' }
+            ];
+            const chosenPos = posChoices[i % posChoices.length];
+            const jInfo = JOINED_LETTERS_DATA[targetLetter.id] || JOINED_LETTERS_DATA.ba;
+            const correctForm = jInfo.forms[chosenPos.key];
+
+            const distractors = pickRandomItems(HIJAIYAH_DATA, 2, [targetLetter.id]).map((d) => {
+              const dInfo = JOINED_LETTERS_DATA[d.id] || JOINED_LETTERS_DATA.ba;
+              return dInfo.forms[chosenPos.key];
+            });
+
+            const uniqueForms = Array.from(new Set([correctForm, ...distractors]));
+            while (uniqueForms.length < 3) {
+              uniqueForms.push(targetLetter.char);
+            }
+
+            const options = shuffleArray(uniqueForms.slice(0, 3)).map((formStr) => ({
+              label: formStr,
+              sub: '',
+              isArabic: true,
+              isCorrect: formStr === correctForm
+            }));
+
+            questions.push({
+              prompt: `Manakah bentuk huruf "${targetLetter.name}" saat berada di ${chosenPos.label}?`,
+              visualMain: `${targetLetter.char}  (${targetLetter.name})`,
+              visualIsArabic: true,
+              visualSub: `Posisi: ${chosenPos.label}`,
+              audioPath: AUDIO_CONFIG.getLetterUrl(targetLetter.id),
+              audioLabel: `Huruf ${targetLetter.name}`,
+              options,
+              encouragement: `Bentuk huruf ${targetLetter.name} di ${chosenPos.label} adalah ${correctForm}.`
+            });
+          }
+        }
+
+        return questions;
+      }
+
+      function startQuizGame(gameId) {
+        appState.quiz = {
+          activeGameId: gameId,
+          questions: buildQuizQuestions(gameId),
+          currentIndex: 0,
+          correctCount: 0,
+          selectedOptionIdx: null,
+          answered: false,
+          finished: false
+        };
+        const firstQ = appState.quiz.questions[0];
+        if (firstQ) {
+          AudioManager.play(firstQ.audioPath, firstQ.audioLabel, 523.25);
+        }
+        renderPracticeCenterView();
+      }
+
+      function renderPracticeCenterView() {
+        const viewport = document.getElementById('module-viewport');
+        const qState = appState.quiz;
+
+        // Tampilan Menu 6 Jenis Latihan jika belum memulai permainan
+        if (!qState.activeGameId) {
+          const cardsHtml = QUIZ_MODES.map((mode) => {
+            const bestScore = (appState.progress.quizHighScores || {})[mode.id] || 0;
+            const isCompleted = (appState.progress.completedQuizzes || []).includes(mode.id);
+            return `
+              <div class="rounded-3xl border-2 ${mode.colorClass} p-5 flex flex-col justify-between gap-4 shadow-sm">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-3xl">${mode.icon}</span>
+                    <span class="text-xs font-black px-3 py-1 rounded-full ${
+                      isCompleted ? 'bg-emerald-700 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                    }">
+                      ${isCompleted ? `★ Terbaik: ${bestScore}/5` : 'Siap Dimainkan'}
+                    </span>
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-black text-blue-950">${mode.title}</h2>
+                  <p class="text-sm font-semibold text-slate-700 leading-relaxed">${mode.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  data-start-quiz="${mode.id}"
+                  class="btn-touch btn-3d-emerald w-full py-3 rounded-2xl text-sm sm:text-base"
+                >
+                  <span>▶️ Mulai Bermain</span>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          viewport.innerHTML = `
+            <div class="space-y-6">
+              <!-- Header Pusat Latihan -->
+              <div class="bg-emerald-800 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-2 bg-yellow-400 text-blue-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                    <span>EVALUASI BERMAIN</span>
+                    <span>•</span>
+                    <span>6 PERMAINAN RAMAH ANAK</span>
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-black mt-2">Pusat Latihan Interaktif</h1>
+                  <p class="text-emerald-100 text-sm sm:text-base font-semibold mt-1">
+                    Pilih salah satu permainan di bawah ini. Tidak ada hukuman jika salah—setiap percobaan membantumu makin pintar!
+                  </p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="bg-emerald-950/70 border border-emerald-600 px-4 py-2.5 rounded-2xl text-center">
+                    <div class="text-xs font-extrabold text-emerald-200">Total Bintang</div>
+                    <div class="text-xl font-black text-yellow-300">${appState.progress.stars || 0} ⭐</div>
+                  </div>
+                  <button type="button" data-navigate="progres" class="btn-touch btn-3d-yellow px-5 py-3 rounded-2xl text-sm sm:text-base">
+                    <span>Progres ⭐ →</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Grid 6 Jenis Permainan -->
+              <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${cardsHtml}
+              </section>
+            </div>
+          `;
+          return;
+        }
+
+        const activeModeMeta = QUIZ_MODES.find((m) => m.id === qState.activeGameId) || QUIZ_MODES[0];
+
+        // Tampilan Layar Selesai & Bintang Penghargaan
+        if (qState.finished) {
+          const total = qState.questions.length;
+          const earnedStars = qState.correctCount >= 5 ? 3 : qState.correctCount >= 3 ? 2 : 1;
+          const starVisual = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+
+          viewport.innerHTML = `
+            <section class="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border-4 border-blue-900 p-6 sm:p-10 text-center space-y-6 animate-pop-in">
+              <div class="inline-block bg-yellow-300 text-blue-950 text-xs sm:text-sm font-black px-4 py-1.5 rounded-full">
+                LATIHAN SELESAI • ${activeModeMeta.title.toUpperCase()}
+              </div>
+
+              <div class="text-5xl sm:text-6xl tracking-widest py-2">${starVisual}</div>
+
+              <h1 class="text-2xl sm:text-4xl font-black text-blue-950">
+                ${qState.correctCount >= 4 ? 'MasyaAllah, Hebat Sekali!' : 'Bagus Sekali, Terus Berlatih Ya!'}
+              </h1>
+
+              <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-5 grid grid-cols-2 gap-4">
+                <div>
+                  <div class="text-xs font-extrabold uppercase text-blue-700">Jawaban Tepat</div>
+                  <div class="text-3xl font-black text-blue-950 mt-1">${qState.correctCount} / ${total}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-extrabold uppercase text-emerald-700">Bintang Didapat</div>
+                  <div class="text-3xl font-black text-emerald-700 mt-1">+${earnedStars} ⭐</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button type="button" data-start-quiz="${activeModeMeta.id}" class="btn-touch btn-3d-emerald px-6 py-3.5 rounded-2xl text-base">
+                  <span>🔄 Main Lagi</span>
+                </button>
+                <button type="button" data-exit-quiz class="btn-touch btn-3d-white px-6 py-3.5 rounded-2xl text-base">
+                  <span>🎮 Pilih Permainan Lain</span>
+                </button>
+                <button type="button" data-navigate="progres" class="btn-touch btn-3d-yellow px-6 py-3.5 rounded-2xl text-base">
+                  <span>⭐ Lihat Semua Bintang</span>
+                </button>
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        // Tampilan 1 Soal Aktif pada Satu Waktu
+        const currentQ = qState.questions[qState.currentIndex];
+        const totalQ = qState.questions.length;
+        const progressPercent = Math.round(((qState.currentIndex + 1) / totalQ) * 100);
+
+        const optionsHtml = currentQ.options
+          .map((opt, idx) => {
+            let btnStyle = 'bg-white border-slate-300 hover:border-blue-900 hover:bg-blue-50 text-blue-950';
+            let badgeHtml = '';
+
+            if (qState.answered) {
+              if (opt.isCorrect) {
+                btnStyle = 'bg-emerald-100 border-emerald-600 text-emerald-950 shadow-md scale-[1.02]';
+                badgeHtml = '<span class="text-xs font-black bg-emerald-700 text-white px-2.5 py-0.5 rounded-full">✓ Tepat</span>';
+              } else if (idx === qState.selectedOptionIdx) {
+                btnStyle = 'bg-amber-50 border-amber-400 text-amber-950';
+                badgeHtml = '<span class="text-xs font-black bg-amber-400 text-blue-950 px-2.5 py-0.5 rounded-full">Pilihanmu</span>';
+              } else {
+                btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-75';
+              }
+            }
+
+            return `
+              <button
+                type="button"
+                data-answer-quiz="${idx}"
+                ${qState.answered ? 'disabled' : ''}
+                class="rounded-2xl border-3 p-4 sm:p-5 transition-all flex flex-col items-center justify-center gap-2 min-h-[104px] cursor-pointer ${btnStyle}"
+              >
+                ${badgeHtml}
+                <span ${opt.isArabic ? 'dir="rtl" lang="ar"' : ''} class="${
+                  opt.isArabic ? 'font-arabic text-4xl sm:text-5xl font-bold' : 'text-xl sm:text-2xl font-black'
+                }">
+                  ${opt.label}
+                </span>
+                ${opt.sub ? `<span class="text-xs font-bold text-slate-500">${opt.sub}</span>` : ''}
+              </button>
+            `;
+          })
+          .join('');
+
+        const selectedOpt = qState.selectedOptionIdx !== null ? currentQ.options[qState.selectedOptionIdx] : null;
+        const feedbackBannerHtml = qState.answered
+          ? `
+            <div class="p-4 sm:p-5 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+              selectedOpt && selectedOpt.isCorrect
+                ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                : 'bg-blue-50 border-blue-500 text-blue-950'
+            }">
+              <div class="space-y-1">
+                <div class="text-base sm:text-lg font-black">
+                  ${
+                    selectedOpt && selectedOpt.isCorrect
+                      ? '🌟 Hebat! Jawabanmu tepat sekali!'
+                      : '💡 Hampir tepat! Yuk perhatikan jawaban yang benar:'
+                  }
+                </div>
+                <p class="text-sm font-bold">${currentQ.encouragement}</p>
+              </div>
+              <button type="button" data-next-quiz-question class="btn-touch btn-3d-emerald px-6 py-3 rounded-2xl text-base shrink-0">
+                <span>${qState.currentIndex + 1 < totalQ ? 'Soal Berikutnya →' : 'Lihat Hasil & Bintang ⭐'}</span>
+              </button>
+            </div>
+          `
+          : '';
+
+        viewport.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <!-- Bar Atas Permainan -->
+            <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" data-exit-quiz class="btn-touch btn-3d-white px-4 py-2 rounded-xl text-sm">
+                ← Kembali ke Daftar Game
+              </button>
+              <div class="text-center">
+                <div class="text-xs font-black text-blue-700 uppercase">${activeModeMeta.title}</div>
+                <div class="text-sm font-extrabold text-slate-600">Soal ${qState.currentIndex + 1} dari ${totalQ}</div>
+              </div>
+              <div class="bg-yellow-100 border border-yellow-400 px-3.5 py-1.5 rounded-xl text-sm font-black text-blue-950">
+                Skor: ${qState.correctCount} ✓
+              </div>
+            </div>
+
+            <!-- Progress Bar Soal -->
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 transition-all duration-300" style="width: ${progressPercent}%"></div>
+            </div>
+
+            <!-- Kartu Soal Utama (1 Soal pada Satu Waktu) -->
+            <section class="bg-white rounded-3xl shadow-lg border-4 border-blue-900 p-5 sm:p-8 space-y-6">
+              <div class="text-center space-y-3">
+                <h2 class="text-xl sm:text-2xl font-black text-blue-950">${currentQ.prompt}</h2>
+
+                <div class="bg-yellow-50 border-2 border-yellow-400 rounded-3xl py-5 px-4 flex flex-col items-center justify-center gap-2">
+                  <div ${currentQ.visualIsArabic ? 'dir="rtl" lang="ar"' : ''} class="${
+                    currentQ.visualIsArabic
+                      ? 'font-arabic-display text-5xl sm:text-6xl font-bold text-blue-950'
+                      : 'text-2xl sm:text-3xl font-black text-blue-950'
+                  }">
+                    ${currentQ.visualMain}
+                  </div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-600">${currentQ.visualSub}</div>
+                </div>
+
+                <div>
+                  <button type="button" data-quiz-play-audio class="btn-touch btn-3d-white px-5 py-2.5 rounded-xl text-sm">
+                    <span>🔊 Dengarkan Petunjuk Suara</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3 Pilihan Jawaban Besar & Jelas -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                ${optionsHtml}
+              </div>
+
+              ${feedbackBannerHtml}
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 7D. RENDERER HALAMAN PROGRES BELAJAR & BINTANG (LOCAL STORAGE)
+      // =========================================================================
+      function renderProgressView() {
+        const viewport = document.getElementById('module-viewport');
+        const prog = appState.progress;
+
+        const learnedLettersCount = (prog.learnedLetters || []).length;
+        const exploredHarakatCount = (prog.exploredHarakat || []).length;
+        const exploredJoinedCount = (prog.exploredJoinedLetters || []).length;
+        const completedQuizzesCount = (prog.completedQuizzes || []).length;
+        const totalStars = prog.stars || 0;
+
+        const levelBadges = [
+          { id: 'level-1', name: 'Level 1: Huruf Tunggal', icon: '🔤' },
+          { id: 'harakat', name: 'Laboratorium Harakat', icon: '🎵' },
+          { id: 'level-2', name: 'Level 2: Sound Lab', icon: '🧪' },
+          { id: 'level-3', name: 'Level 3: Huruf Sambung', icon: '🔗' },
+          { id: 'latihan', name: 'Pusat Latihan', icon: '🎮' }
+        ];
+
+        const visitedHtml = levelBadges
+          .map((lvl) => {
+            const visited = (prog.visitedLevels || []).includes(lvl.id);
+            return `
+              <div class="p-3.5 rounded-2xl border-2 flex items-center justify-between gap-2 ${
+                visited ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-500'
+              }">
+                <div class="flex items-center gap-2.5 font-extrabold text-sm">
+                  <span class="text-xl">${lvl.icon}</span>
+                  <span>${lvl.name}</span>
+                </div>
+                <span class="text-xs font-black px-2.5 py-1 rounded-full ${
+                  visited ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600'
+                }">
+                  ${visited ? '✓ Dikunjungi' : 'Belum'}
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+
+        viewport.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header Progres Belajar -->
+            <div class="bg-blue-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-yellow-400 text-blue-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                  <span>REKAM JEJAK BELAJAR</span>
+                  <span>•</span>
+                  <span>TERSIMPAN OTOMATIS</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black mt-2">Progres Belajar & Bintang Prestasi</h1>
+                <p class="text-blue-100 text-sm sm:text-base font-semibold mt-1">
+                  Semua pencapaianmu otomatis tersimpan di perangkat ini. Terus semangat belajar huruf hijaiyah!
+                </p>
+              </div>
+              <div class="bg-yellow-400 text-blue-950 px-6 py-3.5 rounded-2xl text-center shadow">
+                <div class="text-xs font-black uppercase">Total Bintangmu</div>
+                <div class="text-3xl font-black">${totalStars} ⭐</div>
+              </div>
+            </div>
+
+            <!-- 4 Kartu Ringkasan Capaian -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-3xl border-2 border-blue-200 p-5 text-center shadow-sm">
+                <div class="text-3xl">🔤</div>
+                <div class="text-2xl sm:text-3xl font-black text-blue-950 mt-2">${learnedLettersCount} / 28</div>
+                <div class="text-sm font-extrabold text-slate-600 mt-1">Huruf Tunggal Dipelajari</div>
+              </div>
+
+              <div class="bg-white rounded-3xl border-2 border-emerald-200 p-5 text-center shadow-sm">
+                <div class="text-3xl">🎵</div>
+                <div class="text-2xl sm:text-3xl font-black text-emerald-700 mt-2">${exploredHarakatCount} / 6</div>
+                <div class="text-sm font-extrabold text-slate-600 mt-1">Harakat Dieksplorasi</div>
+              </div>
+
+              <div class="bg-white rounded-3xl border-2 border-indigo-200 p-5 text-center shadow-sm">
+                <div class="text-3xl">🔗</div>
+                <div class="text-2xl sm:text-3xl font-black text-indigo-800 mt-2">${exploredJoinedCount} / 28</div>
+                <div class="text-sm font-extrabold text-slate-600 mt-1">Huruf Sambung Diamati</div>
+              </div>
+
+              <div class="bg-white rounded-3xl border-2 border-yellow-400 p-5 text-center shadow-sm">
+                <div class="text-3xl">🎮</div>
+                <div class="text-2xl sm:text-3xl font-black text-amber-700 mt-2">${completedQuizzesCount} / 6</div>
+                <div class="text-sm font-extrabold text-slate-600 mt-1">Jenis Latihan Selesai</div>
+              </div>
+            </section>
+
+            <!-- Daftar Ruang Belajar & Tombol Reset -->
+            <section class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 space-y-4 shadow-sm">
+              <h2 class="text-lg font-black text-blue-950">Ruang Belajar yang Sudah Dikunjungi:</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${visitedHtml}
+              </div>
+
+              <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" data-navigate="latihan" class="btn-touch btn-3d-emerald px-5 py-3 rounded-2xl text-sm sm:text-base">
+                  <span>🎮 Tambah Bintang di Pusat Latihan</span>
+                </button>
+                <button type="button" data-open-modal="modal-reset-confirm" class="btn-touch bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-300 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black">
+                  <span>🔄 Reset Progres Belajar</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 8. HELPER STATUS AUDIO, MODAL POP-UP & EVENT DELEGATION GLOBAL
+      // =========================================================================
+      function renderAudioStatusNotice() {
+        const st = appState.lastAudioStatus;
+        if (!st.active) return '';
+        if (st.isFallback) {
+          return `
+            <div class="bg-amber-50 border border-amber-300 text-amber-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+              <span>ℹ️ File MP3 belum tersedia (<code>${st.filePath}</code>) — menggunakan nada bantu sementara.</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">
+            ✅ Memutar rekaman audio: <strong>${st.label}</strong>
+          </div>
+        `;
+      }
+
+      function refreshAudioBanners() {
+        const html = renderAudioStatusNotice();
+        ['audioStatusBannerLevel1', 'audioStatusBannerHarakat', 'audioStatusBannerLab', 'audioStatusBannerLevel3'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = html;
+        });
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'bg-blue-950 text-white border-2 border-yellow-400 px-4 py-3 rounded-2xl shadow-xl text-sm font-extrabold animate-pop-in';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 3200);
+      }
+
+      function updateSoundButtonsUI() {
+        const icons = document.querySelectorAll('.sound-icon');
+        const labels = document.querySelectorAll('.sound-label');
+        const toggles = document.querySelectorAll('[data-action="toggle-sound"]');
+
+        icons.forEach((el) => {
+          el.textContent = appState.soundEnabled ? '🔊' : '🔇';
+        });
+        labels.forEach((el) => {
+          el.textContent = appState.soundEnabled ? 'Suara: Aktif' : 'Suara: Bisu';
+        });
+        toggles.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(appState.soundEnabled));
+        });
+      }
+
+      function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.classList.remove('hidden');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+      }
+
+      function generateNewSoundLabChallenge() {
+        const randomLetter = HIJAIYAH_DATA[Math.floor(Math.random() * HIJAIYAH_DATA.length)];
+        const randomHarakat = HARAKAT_DATA[Math.floor(Math.random() * HARAKAT_DATA.length)];
+        appState.soundLab.challengeTarget = {
+          letterId: randomLetter.id,
+          harakatId: randomHarakat.id
+        };
+        appState.soundLab.challengeFeedback = null;
+      }
+
+      function loadSavedState() {
+        try {
+          const savedSound = localStorage.getItem(STORAGE_KEYS.SOUND_ENABLED);
+          if (savedSound !== null) {
+            appState.soundEnabled = savedSound === 'true';
+          }
+          const savedDev = localStorage.getItem(STORAGE_KEYS.DEV_INFO);
+          if (savedDev) {
+            const parsedDev = JSON.parse(savedDev);
+            appState.developer = { ...appState.developer, ...parsedDev };
+          }
+          const savedProgress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+          if (savedProgress) {
+            const parsedProg = JSON.parse(savedProgress);
+            appState.progress = { ...appState.progress, ...parsedProg };
+          }
+        } catch (e) {}
+
+        const devNameInput = document.getElementById('devName');
+        const devSchoolInput = document.getElementById('devSchool');
+        const footerDev = document.getElementById('footerDevPreview');
+
+        if (devNameInput) devNameInput.value = appState.developer.name || '';
+        if (devSchoolInput) devSchoolInput.value = appState.developer.school || '';
+        if (footerDev) {
+          footerDev.textContent = `Pengembang: ${appState.developer.name} (${appState.developer.school})`;
+        }
+        updateSoundButtonsUI();
+      }
+
+      // Event Delegation Global untuk Seluruh Tombol Interaktif
+      document.addEventListener('click', (event) => {
+        const target = event.target.closest('button, .modal-backdrop');
+        if (!target) return;
+
+        // Tutup modal jika klik backdrop luar
+        if (target.classList.contains('modal-backdrop') && event.target === target) {
+          closeAllModals();
+          return;
+        }
+
+        if (target.hasAttribute('data-close-modal')) {
+          closeAllModals();
+        }
+
+        const modalTarget = target.getAttribute('data-open-modal');
+        if (modalTarget) {
+          openModal(modalTarget);
+          return;
+        }
+
+        if (target.getAttribute('data-action') === 'toggle-sound') {
+          appState.soundEnabled = !appState.soundEnabled;
+          try {
+            localStorage.setItem(STORAGE_KEYS.SOUND_ENABLED, String(appState.soundEnabled));
+          } catch (e) {}
+          updateSoundButtonsUI();
+          showToast(appState.soundEnabled ? '🔊 Suara diaktifkan' : '🔇 Suara dimatikan sementara');
+          return;
+        }
+
+        const navRoute = target.getAttribute('data-navigate');
+        if (navRoute) {
+          navigateTo(navRoute);
+          return;
+        }
+
+        // Level 1: Pilih Huruf Tunggal
+        const letterId = target.getAttribute('data-select-letter');
+        if (letterId) {
+          appState.selectedLetterId = letterId;
+          markLetterLearned(letterId);
+          const item = HIJAIYAH_DATA.find((l) => l.id === letterId);
+          if (item) {
+            AudioManager.play(AUDIO_CONFIG.getLetterUrl(item.id), `Huruf ${item.name}`, 440);
+          }
+          renderLevel1View();
+          return;
+        }
+
+        // Level 1: Tombol Dengarkan
+        const playLetterId = target.getAttribute('data-play-letter');
+        if (playLetterId) {
+          const item = HIJAIYAH_DATA.find((l) => l.id === playLetterId);
+          if (item) {
+            AudioManager.play(AUDIO_CONFIG.getLetterUrl(item.id), `Huruf ${item.name}`, 440);
+          }
+          return;
+        }
+
+        // Lab Harakat: Pilih Harakat
+        const harakatId = target.getAttribute('data-select-harakat');
+        if (harakatId) {
+          appState.selectedHarakatId = harakatId;
+          if (!appState.progress.exploredHarakat.includes(harakatId)) {
+            appState.progress.exploredHarakat.push(harakatId);
+            saveProgress();
+          }
+          const h = HARAKAT_DATA.find((item) => item.id === harakatId);
+          if (h) {
+            AudioManager.play(AUDIO_CONFIG.getHarakatUrl(h.id), `Harakat ${h.name}`, 523.25);
+          }
+          renderHarakatLabView();
+          return;
+        }
+
+        // Lab Harakat: Dengarkan Fungsi Harakat (Tombol Pin)
+        const playHarakatFuncId = target.getAttribute('data-play-harakat-func');
+        if (playHarakatFuncId) {
+          const h = HARAKAT_DATA.find((item) => item.id === playHarakatFuncId);
+          if (h) {
+            AudioManager.play(AUDIO_CONFIG.getHarakatFuncUrl(h.id), `Fungsi Harakat ${h.name}`, 587.33);
+          }
+          return;
+        }
+
+        // Lab Harakat: Dengarkan Contoh Ba
+        const playHarakatBaId = target.getAttribute('data-play-harakat-ba');
+        if (playHarakatBaId) {
+          const h = HARAKAT_DATA.find((item) => item.id === playHarakatBaId);
+          if (h) {
+            AudioManager.play(AUDIO_CONFIG.getComboUrl('ba', h.id), `Bunyi ${h.phonetic}`, 659.25);
+          }
+          return;
+        }
+
+        // Level 2 Sound Lab: Ganti Mode
+        const labMode = target.getAttribute('data-lab-mode');
+        if (labMode) {
+          appState.soundLab.mode = labMode;
+          if (labMode === 'challenge') {
+            generateNewSoundLabChallenge();
+          }
+          renderLevel2SoundLabView();
+          return;
+        }
+
+        // Level 2 Sound Lab: Pilih Huruf
+        const labLetterId = target.getAttribute('data-lab-letter');
+        if (labLetterId) {
+          appState.soundLab.letterId = labLetterId;
+          appState.soundLab.challengeFeedback = null;
+          const lObj = HIJAIYAH_DATA.find((l) => l.id === labLetterId);
+          const hObj = HARAKAT_DATA.find((h) => h.id === appState.soundLab.harakatId);
+          if (lObj && hObj) {
+            const combo = getCombinedSyllable(lObj, hObj);
+            const comboKey = `${lObj.id}_${hObj.id}`;
+            if (!appState.progress.soundLabCombos.includes(comboKey)) {
+              appState.progress.soundLabCombos.push(comboKey);
+              saveProgress();
+            }
+            AudioManager.play(AUDIO_CONFIG.getComboUrl(lObj.id, hObj.id), `Bunyi ${combo.phonetic}`, 523.25);
+          }
+          renderLevel2SoundLabView();
+          return;
+        }
+
+        // Level 2 Sound Lab: Pilih Harakat
+        const labHarakatId = target.getAttribute('data-lab-harakat');
+        if (labHarakatId) {
+          appState.soundLab.harakatId = labHarakatId;
+          appState.soundLab.challengeFeedback = null;
+          const lObj = HIJAIYAH_DATA.find((l) => l.id === appState.soundLab.letterId);
+          const hObj = HARAKAT_DATA.find((h) => h.id === labHarakatId);
+          if (lObj && hObj) {
+            const combo = getCombinedSyllable(lObj, hObj);
+            const comboKey = `${lObj.id}_${hObj.id}`;
+            if (!appState.progress.soundLabCombos.includes(comboKey)) {
+              appState.progress.soundLabCombos.push(comboKey);
+              saveProgress();
+            }
+            AudioManager.play(AUDIO_CONFIG.getComboUrl(lObj.id, hObj.id), `Bunyi ${combo.phonetic}`, 587.33);
+          }
+          renderLevel2SoundLabView();
+          return;
+        }
+
+        // Level 2 Sound Lab: Putar Hasil Kombinasi
+        if (target.hasAttribute('data-lab-play-result')) {
+          const lObj = HIJAIYAH_DATA.find((l) => l.id === appState.soundLab.letterId);
+          const hObj = HARAKAT_DATA.find((h) => h.id === appState.soundLab.harakatId);
+          if (lObj && hObj) {
+            const combo = getCombinedSyllable(lObj, hObj);
+            AudioManager.play(AUDIO_CONFIG.getComboUrl(lObj.id, hObj.id), `Bunyi ${combo.phonetic}`, 659.25);
+          }
+          return;
+        }
+
+        // Level 2 Sound Lab: Putar Audio Soal Tantangan
+        if (target.hasAttribute('data-lab-play-target')) {
+          const tLetter = HIJAIYAH_DATA.find((l) => l.id === appState.soundLab.challengeTarget.letterId);
+          const tHarakat = HARAKAT_DATA.find((h) => h.id === appState.soundLab.challengeTarget.harakatId);
+          if (tLetter && tHarakat) {
+            const combo = getCombinedSyllable(tLetter, tHarakat);
+            AudioManager.play(AUDIO_CONFIG.getComboUrl(tLetter.id, tHarakat.id), `Soal Tantangan: ${combo.phonetic}`, 523.25);
+          }
+          return;
+        }
+
+        // Level 2 Sound Lab: Soal Baru Tantangan
+        if (target.hasAttribute('data-lab-new-challenge')) {
+          generateNewSoundLabChallenge();
+          renderLevel2SoundLabView();
+          return;
+        }
+
+        // Level 3: Pilih Huruf untuk Diamati Bentuk Sambungnya
+        const joinedLetterId = target.getAttribute('data-select-joined');
+        if (joinedLetterId) {
+          appState.selectedJoinedLetterId = joinedLetterId;
+          if (!Array.isArray(appState.progress.exploredJoinedLetters)) {
+            appState.progress.exploredJoinedLetters = [];
+          }
+          if (!appState.progress.exploredJoinedLetters.includes(joinedLetterId)) {
+            appState.progress.exploredJoinedLetters.push(joinedLetterId);
+            saveProgress();
+          }
+          const lObj = HIJAIYAH_DATA.find((l) => l.id === joinedLetterId);
+          if (lObj) {
+            AudioManager.play(AUDIO_CONFIG.getLetterUrl(lObj.id), `Huruf ${lObj.name}`, 493.88);
+          }
+          renderLevel3JoinedView();
+          return;
+        }
+
+        // Level 3: Putar Audio Contoh Kata
+        const playWordId = target.getAttribute('data-play-word');
+        if (playWordId) {
+          const wordLabel = target.getAttribute('data-word-label') || playWordId;
+          AudioManager.play(AUDIO_CONFIG.getWordUrl(playWordId), `Kata: ${wordLabel}`, 587.33);
+          return;
+        }
+
+        // Pusat Latihan: Mulai Permainan
+        const startQuizId = target.getAttribute('data-start-quiz');
+        if (startQuizId) {
+          startQuizGame(startQuizId);
+          return;
+        }
+
+        // Pusat Latihan: Kembali ke Daftar Permainan
+        if (target.hasAttribute('data-exit-quiz')) {
+          appState.quiz.activeGameId = null;
+          renderPracticeCenterView();
+          return;
+        }
+
+        // Pusat Latihan: Putar Petunjuk Suara Soal
+        if (target.hasAttribute('data-quiz-play-audio')) {
+          const curQ = appState.quiz.questions[appState.quiz.currentIndex];
+          if (curQ) {
+            AudioManager.play(curQ.audioPath, curQ.audioLabel, 523.25);
+          }
+          return;
+        }
+
+        // Pusat Latihan: Pilih Jawaban Soal
+        const answerIdxAttr = target.getAttribute('data-answer-quiz');
+        if (answerIdxAttr !== null && !appState.quiz.answered) {
+          const idx = Number(answerIdxAttr);
+          const curQ = appState.quiz.questions[appState.quiz.currentIndex];
+          if (curQ && curQ.options[idx]) {
+            appState.quiz.selectedOptionIdx = idx;
+            appState.quiz.answered = true;
+            if (curQ.options[idx].isCorrect) {
+              appState.quiz.correctCount += 1;
+              AudioManager.play(curQ.audioPath, 'Jawaban Benar!', 783.99);
+            } else {
+              AudioManager.playFallbackChime(392.0);
+            }
+            renderPracticeCenterView();
+          }
+          return;
+        }
+
+        // Pusat Latihan: Soal Berikutnya / Selesai
+        if (target.hasAttribute('data-next-quiz-question')) {
+          const qState = appState.quiz;
+          if (qState.currentIndex + 1 < qState.questions.length) {
+            qState.currentIndex += 1;
+            qState.selectedOptionIdx = null;
+            qState.answered = false;
+            const nextQ = qState.questions[qState.currentIndex];
+            if (nextQ) {
+              AudioManager.play(nextQ.audioPath, nextQ.audioLabel, 523.25);
+            }
+          } else {
+            qState.finished = true;
+            const earnedStars = qState.correctCount >= 5 ? 3 : qState.correctCount >= 3 ? 2 : 1;
+            appState.progress.stars = (appState.progress.stars || 0) + earnedStars;
+            appState.progress.quizScore = (appState.progress.quizScore || 0) + qState.correctCount;
+            if (!Array.isArray(appState.progress.completedQuizzes)) {
+              appState.progress.completedQuizzes = [];
+            }
+            if (!appState.progress.completedQuizzes.includes(qState.activeGameId)) {
+              appState.progress.completedQuizzes.push(qState.activeGameId);
+            }
+            if (!appState.progress.quizHighScores) {
+              appState.progress.quizHighScores = {};
+            }
+            const prevBest = appState.progress.quizHighScores[qState.activeGameId] || 0;
+            if (qState.correctCount > prevBest) {
+              appState.progress.quizHighScores[qState.activeGameId] = qState.correctCount;
+            }
+            saveProgress();
+          }
+          renderPracticeCenterView();
+          return;
+        }
+
+        // Progres Belajar: Konfirmasi Reset Progres
+        if (target.hasAttribute('data-confirm-reset-progress')) {
+          appState.progress = {
+            visitedLevels: ['beranda', 'progres'],
+            learnedLetters: [],
+            exploredHarakat: [],
+            soundLabCombos: [],
+            exploredJoinedLetters: [],
+            completedQuizzes: [],
+            quizHighScores: {},
+            quizScore: 0,
+            stars: 0
+          };
+          saveProgress();
+          closeAllModals();
+          showToast('🔄 Progres belajar telah diatur ulang. Ayo mulai petualangan baru!');
+          renderProgressView();
+          return;
+        }
+
+        // Level 2 Sound Lab: Periksa Jawaban Tantangan (Umpan Balik Positif Tanpa Hukuman)
+        if (target.hasAttribute('data-lab-check-challenge')) {
+          const curL = appState.soundLab.letterId;
+          const curH = appState.soundLab.harakatId;
+          const tgtL = appState.soundLab.challengeTarget.letterId;
+          const tgtH = appState.soundLab.challengeTarget.harakatId;
+
+          const tLetter = HIJAIYAH_DATA.find((l) => l.id === tgtL);
+          const tHarakat = HARAKAT_DATA.find((h) => h.id === tgtH);
+          const targetCombo = getCombinedSyllable(tLetter, tHarakat);
+
+          if (curL === tgtL && curH === tgtH) {
+            appState.soundLab.challengeSolvedCount += 1;
+            appState.progress.stars = (appState.progress.stars || 0) + 1;
+            saveProgress();
+            appState.soundLab.challengeFeedback = {
+              type: 'success',
+              message: `🌟 Hebat Sekali! Kamu berhasil merangkai bunyi "${targetCombo.phonetic}" (${targetCombo.arabicText}) dan meraih +1 Bintang!`
+            };
+            AudioManager.play(AUDIO_CONFIG.getComboUrl(tLetter.id, tHarakat.id), `Benar! ${targetCombo.phonetic}`, 783.99);
+          } else if (curL === tgtL) {
+            appState.soundLab.challengeFeedback = {
+              type: 'hint',
+              message: `👍 Huruf ${tLetter.name} sudah tepat! Sekarang coba ganti harakat di Area 2 untuk mendapatkan bunyi "${targetCombo.phonetic}".`
+            };
+          } else if (curH === tgtH) {
+            appState.soundLab.challengeFeedback = {
+              type: 'hint',
+              message: `👍 Harakat ${tHarakat.name} sudah tepat! Sekarang coba pilih huruf lain di Area 1 untuk bunyi "${targetCombo.phonetic}".`
+            };
+          } else {
+            appState.soundLab.challengeFeedback = {
+              type: 'hint',
+              message: `💡 Hampir tepat! Ayo dengarkan soalnya lagi, lalu pilih huruf dan harakat untuk membuat bunyi "${targetCombo.phonetic}".`
+            };
+          }
+          renderLevel2SoundLabView();
+          return;
+        }
+
+        // Pusat Bantuan: Unduh Daftar Nama File Audio MP3 untuk Repositori GitHub
+        if (target.hasAttribute('data-download-audio-manifest')) {
+          const lines = [
+            'DAFTAR STRUKTUR FILE AUDIO MP3 — HIJAIYAH LEARNING LAB',
+            'Letakkan seluruh file MP3 di folder berikut pada repositori GitHub Anda:',
+            '==================================================================',
+            '',
+            '1. FOLDER: assets/audio/huruf/ (28 File Huruf Tunggal)',
+            ...HIJAIYAH_DATA.map((h) => `   - ${AUDIO_CONFIG.getLetterUrl(h.id)}  (${h.name} / ${h.char})`),
+            '',
+            '2. FOLDER: assets/audio/harakat/ (6 Nama Harakat + 6 Fungsi Harakat)',
+            ...HARAKAT_DATA.map((hr) => `   - ${AUDIO_CONFIG.getHarakatUrl(hr.id)}  (Nama: ${hr.name})`),
+            ...HARAKAT_DATA.map((hr) => `   - ${AUDIO_CONFIG.getHarakatFuncUrl(hr.id)}  (Penjelasan Fungsi: ${hr.name})`),
+            '',
+            '3. FOLDER: assets/audio/kombinasi/ (168 File Kombinasi Huruf + Harakat)',
+            ...HIJAIYAH_DATA.flatMap((h) =>
+              HARAKAT_DATA.map((hr) => {
+                const c = getCombinedSyllable(h, hr);
+                return `   - ${AUDIO_CONFIG.getComboUrl(h.id, hr.id)}  (${c.arabicText} = ${c.phonetic})`;
+              })
+            ),
+            '',
+            '4. FOLDER: assets/audio/kata/ (Contoh Kata Level 3)',
+            ...Array.from(
+              new Set(
+                Object.values(JOINED_LETTERS_DATA).flatMap((item) =>
+                  item.examples.map((ex) => `   - ${AUDIO_CONFIG.getWordUrl(ex.audioId)}  (${ex.arabic} = ${ex.translit} - ${ex.meaning})`)
+                )
+              )
+            )
+          ];
+          const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'daftar-file-audio-hijaiyah-learning-lab.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('📥 Daftar nama file MP3 GitHub berhasil diunduh!');
+        }
+      });
+
+      // Simpan Identitas Pengembang dari Pop-up Informasi Media
+      const formDev = document.getElementById('formDeveloperInfo');
+      if (formDev) {
+        formDev.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameVal = document.getElementById('devName').value.trim() || 'Tim Guru PAI SD';
+          const schoolVal = document.getElementById('devSchool').value.trim() || 'Sekolah Dasar Fase A';
+          appState.developer = { name: nameVal, school: schoolVal };
+          try {
+            localStorage.setItem(STORAGE_KEYS.DEV_INFO, JSON.stringify(appState.developer));
+          } catch (err) {}
+          const footerDev = document.getElementById('footerDevPreview');
+          if (footerDev) {
+            footerDev.textContent = `Pengembang: ${nameVal} (${schoolVal})`;
+          }
+          showToast('✅ Identitas pengembang berhasil disimpan!');
+          closeAllModals();
+        });
+      }
+
+      // Tutup Pop-up dengan Tombol Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAllModals();
+        }
+      });
+
+      // Inisialisasi Awal
+      loadSavedState();
+    })();
+  </script>
+</body>
+</html>

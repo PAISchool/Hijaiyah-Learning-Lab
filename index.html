@@ -134,6 +134,23 @@
       background-color: #F0FDF4;
     }
 
+    /* Color-Coding Pastel Ramah Anak Berdasarkan Kelompok Bentuk Huruf Hijaiyah */
+    .tile-group-alif   { background-color: #F1F5F9; border-color: #CBD5E1; box-shadow: 0 4px 0 #CBD5E1; }
+    .tile-group-ba     { background-color: #EFF6FF; border-color: #93C5FD; box-shadow: 0 4px 0 #93C5FD; }
+    .tile-group-jim    { background-color: #ECFDF5; border-color: #6EE7B7; box-shadow: 0 4px 0 #6EE7B7; }
+    .tile-group-dal    { background-color: #FEFCE8; border-color: #FDE047; box-shadow: 0 4px 0 #FDE047; }
+    .tile-group-sin    { background-color: #F5F3FF; border-color: #C4B5FD; box-shadow: 0 4px 0 #C4B5FD; }
+    .tile-group-shad   { background-color: #FFF7ED; border-color: #FDBA74; box-shadow: 0 4px 0 #FDBA74; }
+    .tile-group-ain    { background-color: #F0FDFA; border-color: #5EEAD4; box-shadow: 0 4px 0 #5EEAD4; }
+    .tile-group-fa     { background-color: #FDF2F8; border-color: #F9A8D4; box-shadow: 0 4px 0 #F9A8D4; }
+    .tile-group-akhir  { background-color: #EEF2FF; border-color: #A5B4FC; box-shadow: 0 4px 0 #A5B4FC; }
+
+    /* Tetap pertahankan penanda jelas saat huruf sudah dipelajari maupun sedang dipilih */
+    .letter-tile.is-learned:not(.is-selected) {
+      box-shadow: 0 4px 0 #22C55E;
+      border-color: #22C55E;
+    }
+
     /* Animasi Pop Ringan saat Huruf/Harakat Dipilih */
     @keyframes popHighlight {
       0% { transform: scale(0.88); opacity: 0.6; }
@@ -423,7 +440,7 @@
     <!-- Footer Ringkas Beranda -->
     <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-blue-200 font-semibold">
       <p>Media Pembelajaran Interaktif Pendidikan Agama Islam (PAI) — Fase A SD</p>
-      <p id="footerDevPreview">Pengembang: Tim Guru PAI SD</p>
+      <p id="footerDevPreview">Pengembang: FAKHRUR ROZI, S.Pd.I (GPAI SDN Bandaran II)</p>
     </footer>
   </main>
 
@@ -739,21 +756,21 @@
               </p>
             </div>
             <button type="button" data-navigate="level-3" data-close-modal class="btn-touch btn-3d-white text-sm py-2.5 rounded-xl w-full">
-              Buka Level 3 →
-            </button>
+        <!-- Identitas Pengembang Paten -->
+        <div class="bg-yellow-50/80 border-2 border-yellow-400 rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-black text-blue-950 flex items-center gap-2">
+              <span>👨‍🏫</span>
+              <span>Pengembang Media</span>
+            </h3>
+            <span class="text-xs font-bold bg-yellow-300 text-blue-950 px-2.5 py-1 rounded-lg">Paten</span>
           </div>
-        </div>
-
-        <!-- Kartu Pusat Latihan -->
-        <div class="p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <span class="inline-block text-xs font-black bg-yellow-400 text-blue-950 px-3 py-1 rounded-full">EVALUASI BERMAIN</span>
-            <h3 class="text-lg font-black mt-1.5">Pusat Latihan & Bintang Prestasi</h3>
-            <p class="text-sm text-emerald-100">6 permainan seru untuk menguji pemahamanmu tanpa takut salah!</p>
+          <div class="text-base sm:text-lg font-black text-blue-900">
+            FAKHRUR ROZI, S.Pd.I
           </div>
-          <button type="button" data-navigate="latihan" data-close-modal class="btn-touch btn-3d-yellow shrink-0 px-5 py-3 rounded-xl text-sm">
-            Mulai Latihan 🎮
-          </button>
+          <div class="text-sm font-bold text-slate-700">
+            GPAI SDN Bandaran II
+          </div>
         </div>
       </div>
     </div>
@@ -1371,8 +1388,8 @@
           filePath: ''
         },
         developer: {
-          name: 'Tim Guru PAI SD',
-          school: 'Sekolah Dasar Fase A'
+          name: 'FAKHRUR ROZI, S.Pd.I',
+          school: 'GPAI SDN Bandaran II'
         },
         quiz: {
           activeGameId: null, // 'tebak-nama' | 'cari-huruf' | 'cocok-bunyi' | 'tebak-harakat' | 'rangkai-harakat' | 'bentuk-sambung'
@@ -1648,6 +1665,18 @@
       // =========================================================================
       // 5. RENDERER LEVEL 1: MENGENAL 28 HURUF HIJAIYAH TUNGGAL
       // =========================================================================
+      function getLetterColorGroupClass(letterId) {
+        if (['ba', 'ta', 'tsa'].includes(letterId)) return 'tile-group-ba';
+        if (['jim', 'ha_kecil', 'kho'].includes(letterId)) return 'tile-group-jim';
+        if (['dal', 'dzal', 'ra', 'zay'].includes(letterId)) return 'tile-group-dal';
+        if (['sin', 'syin'].includes(letterId)) return 'tile-group-sin';
+        if (['shad', 'dhad', 'tha', 'zha'].includes(letterId)) return 'tile-group-shad';
+        if (['ain', 'ghain'].includes(letterId)) return 'tile-group-ain';
+        if (['fa', 'qaf'].includes(letterId)) return 'tile-group-fa';
+        if (['kaf', 'lam', 'mim', 'nun', 'wau', 'ha_besar', 'ya'].includes(letterId)) return 'tile-group-akhir';
+        return 'tile-group-alif';
+      }
+
       function renderLevel1View() {
         const viewport = document.getElementById('module-viewport');
         const selected = HIJAIYAH_DATA.find((item) => item.id === appState.selectedLetterId) || HIJAIYAH_DATA[0];
@@ -1656,22 +1685,23 @@
         const gridTilesHtml = HIJAIYAH_DATA.map((item, idx) => {
           const isSelected = item.id === selected.id;
           const isLearned = appState.progress.learnedLetters.includes(item.id);
+          const groupClass = getLetterColorGroupClass(item.id);
           return `
             <button
               type="button"
               data-select-letter="${item.id}"
               aria-pressed="${isSelected}"
               aria-label="Huruf ${item.name}"
-              class="letter-tile flex flex-col items-center justify-center p-2 sm:p-2.5 ${isSelected ? 'is-selected' : ''} ${isLearned ? 'is-learned' : ''}"
+              class="letter-tile ${groupClass} flex flex-col items-center justify-center p-2 sm:p-2.5 ${isSelected ? 'is-selected' : ''} ${isLearned ? 'is-learned' : ''}"
             >
-              <span class="text-[11px] font-extrabold text-slate-400 self-start leading-none">${idx + 1}</span>
+              <span class="text-[11px] font-extrabold text-slate-500 self-start leading-none">${idx + 1}</span>
               <span dir="rtl" lang="ar" class="font-arabic text-3xl sm:text-4xl font-bold text-blue-950 my-0.5 leading-snug">
                 ${item.char}
               </span>
-              <span class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-blue-950' : 'text-slate-600'}">
+              <span class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-blue-950' : 'text-slate-700'}">
                 ${item.name}
               </span>
-              ${isLearned ? '<span class="absolute top-2 right-2 text-xs text-emerald-600 font-black" title="Sudah dipelajari">✓</span>' : ''}
+              ${isLearned ? '<span class="absolute top-2 right-2 text-xs text-emerald-700 font-black" title="Sudah dipelajari">✓</span>' : ''}
             </button>
           `;
         }).join('');
@@ -1914,19 +1944,20 @@
 
         const lettersButtonsHtml = HIJAIYAH_DATA.map((item) => {
           const active = item.id === selectedLetter.id;
+          const groupClass = getLetterColorGroupClass(item.id);
           return `
             <button
               type="button"
               data-lab-letter="${item.id}"
               aria-pressed="${active}"
-              class="rounded-xl p-2 border-2 transition-all flex flex-col items-center justify-center cursor-pointer min-h-[62px] ${
+              class="rounded-xl p-2 border-2 transition-all flex flex-col items-center justify-center cursor-pointer min-h-[68px] ${
                 active
-                  ? 'bg-yellow-300 border-blue-900 shadow font-black scale-105'
-                  : 'bg-white border-slate-200 hover:border-blue-900 hover:bg-blue-50'
+                  ? 'bg-yellow-300 border-blue-900 shadow-md font-black scale-105 ring-2 ring-yellow-400/70'
+                  : `${groupClass} hover:border-blue-900`
               }"
             >
               <span dir="rtl" lang="ar" class="font-arabic text-2xl sm:text-3xl font-bold text-blue-950 leading-tight">${item.char}</span>
-              <span class="text-[11px] font-extrabold text-slate-600">${item.name}</span>
+              <span class="text-[11px] font-extrabold text-slate-700">${item.name}</span>
             </button>
           `;
         }).join('');
@@ -2040,84 +2071,79 @@
 
             ${challengeBannerHtml}
 
-            <!-- AREA 1 & AREA 2: PILIH HURUF & PILIH HARAKAT DI BAGIAN ATAS -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- TATA LETAK 1 LAYAR UTUH: KIRI (AREA 1) | KANAN (AREA 2 + AREA 3 DI BAWAHNYA) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
               <!-- AREA 1: PILIH HURUF HIJAIYAH -->
-              <section class="lg:col-span-7 bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+              <section class="lg:col-span-7 bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-5 flex flex-col">
                 <div class="flex items-center justify-between mb-3">
                   <h2 class="text-base sm:text-lg font-black text-blue-950">AREA 1: Pilih Huruf Hijaiyah (Kanan ⬅️)</h2>
                   <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">${selectedLetter.name}</span>
                 </div>
-                <div dir="rtl" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                <div dir="rtl" class="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-2.5 flex-1 content-between">
                   ${lettersButtonsHtml}
                 </div>
               </section>
 
-              <!-- AREA 2: PILIH HARAKAT -->
-              <section class="lg:col-span-5 bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
-                <div class="flex items-center justify-between mb-3">
-                  <h2 class="text-base sm:text-lg font-black text-blue-950">AREA 2: Pilih Harakat</h2>
-                  <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">${selectedHarakat.name}</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  ${harakatButtonsHtml}
-                </div>
-              </section>
-            </div>
-
-            <!-- AREA 3: HASIL PERCOBAAN OTOMATIS DI BAGIAN BAWAH (ANTI-TUMPANG-TINDIH) -->
-            <section aria-live="polite" class="bg-white rounded-3xl shadow-lg border-4 border-emerald-700 p-5 sm:p-7">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <span class="text-xs sm:text-sm font-black uppercase tracking-wider bg-emerald-700 text-white px-3.5 py-1 rounded-full">
-                  AREA 3 • HASIL PERCOBAAN OTOMATIS
-                </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-600">
-                  Kombinasi: <strong>${selectedLetter.name}</strong> + <strong>${selectedHarakat.name}</strong>
-                </span>
-              </div>
-
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <!-- Kartu Visual Hasil dengan Jarak Vertikal Lega Anti-Tumpang-Tindih -->
-                <div class="lg:col-span-5 bg-yellow-50 border-2 border-yellow-400 rounded-3xl p-5 sm:p-6 text-center animate-pop-in flex flex-col items-center justify-between gap-3">
-                  <div class="text-xs sm:text-sm font-extrabold text-slate-600 bg-white/80 px-3 py-1 rounded-full border border-yellow-300">
-                    ${selectedLetter.name} (<span class="font-arabic">${selectedLetter.char}</span>) + ${selectedHarakat.name}
+              <!-- KOLOM KANAN: AREA 2 (HARAKAT) + AREA 3 (HASIL PERCOBAAN) -->
+              <div class="lg:col-span-5 flex flex-col gap-4 h-full">
+                <!-- AREA 2: PILIH HARAKAT -->
+                <section class="bg-white rounded-3xl shadow-md border-2 border-slate-200 p-4">
+                  <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-base font-black text-blue-950">AREA 2: Pilih Harakat</h2>
+                    <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">${selectedHarakat.name}</span>
                   </div>
-                  <div class="min-h-[145px] w-full flex items-center justify-center py-2">
-                    <span dir="rtl" lang="ar" class="font-arabic-display text-7xl sm:text-8xl font-bold text-blue-950">
-                      ${combo.arabicText}
+                  <div class="grid grid-cols-3 gap-2">
+                    ${harakatButtonsHtml}
+                  </div>
+                </section>
+
+                <!-- AREA 3: HASIL PERCOBAAN OTOMATIS (PAS DI BAWAH HARAKAT) -->
+                <section aria-live="polite" class="bg-white rounded-3xl shadow-lg border-4 border-emerald-700 p-4 space-y-3 flex-1 flex flex-col justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-black uppercase tracking-wider bg-emerald-700 text-white px-3 py-1 rounded-full">
+                      AREA 3 • HASIL PERCOBAAN
+                    </span>
+                    <span class="text-xs font-extrabold text-slate-600">
+                      <strong>${selectedLetter.name}</strong> + <strong>${selectedHarakat.name}</strong>
                     </span>
                   </div>
-                  <div class="inline-block bg-blue-900 text-yellow-300 text-xl sm:text-2xl font-black px-5 py-1.5 rounded-2xl shadow-sm">
-                    Bunyi: ${combo.phonetic}
-                  </div>
-                </div>
 
-                <!-- Tombol Audio & Penjelasan Kaidah -->
-                <div class="lg:col-span-7 space-y-4">
-                  <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
-                    <div class="text-base sm:text-lg font-black text-blue-950">
-                      Huruf <span class="text-emerald-700">${selectedLetter.name}</span> berharakat <span class="text-emerald-700">${selectedHarakat.name}</span> dibaca <span class="underline decoration-yellow-400 decoration-4">"${combo.phonetic}"</span>.
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <!-- Kartu Visual Hasil -->
+                    <div class="sm:col-span-5 bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-4 text-center animate-pop-in flex items-center justify-center min-h-[132px]">
+                      <span dir="rtl" lang="ar" class="font-arabic-display text-6xl sm:text-7xl font-bold text-blue-950 leading-relaxed">
+                        ${combo.arabicText}
+                      </span>
                     </div>
-                    ${
-                      combo.ruleNote
-                        ? `<p class="text-sm font-bold text-amber-900 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl">📌 ${combo.ruleNote}</p>`
-                        : `<p class="text-sm font-semibold text-slate-600">${selectedHarakat.vocalHint}</p>`
-                    }
-                  </div>
 
-                  <button
-                    type="button"
-                    data-lab-play-result
-                    class="btn-touch btn-3d-emerald w-full text-base sm:text-lg py-4 rounded-2xl"
-                  >
-                    <span class="text-2xl" aria-hidden="true">🔊</span>
-                    <span>DENGARKAN BUNYI "${combo.phonetic}"</span>
-                  </button>
+                    <!-- Penjelasan & Tombol Audio -->
+                    <div class="sm:col-span-7 space-y-2.5">
+                      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+                        <div class="text-sm font-black text-blue-950">
+                          Huruf <span class="text-emerald-700">${selectedLetter.name}</span> + <span class="text-emerald-700">${selectedHarakat.name}</span> = <span class="underline decoration-yellow-400 decoration-2">"${combo.phonetic}"</span>
+                        </div>
+                        ${
+                          combo.ruleNote
+                            ? `<p class="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-1 rounded-lg">📌 ${combo.ruleNote}</p>`
+                            : `<p class="text-[11px] font-semibold text-slate-600">${selectedHarakat.vocalHint}</p>`
+                        }
+                      </div>
+
+                      <button
+                        type="button"
+                        data-lab-play-result
+                        class="btn-touch btn-3d-emerald w-full text-sm py-3 rounded-xl"
+                      >
+                        <span class="text-lg" aria-hidden="true">🔊</span>
+                        <span>DENGARKAN "${combo.phonetic}"</span>
+                      </button>
+                    </div>
+                  </div>
 
                   <div id="audioStatusBannerLab">${renderAudioStatusNotice()}</div>
-                </div>
+                </section>
               </div>
-            </section>
+            </div>
           </div>
         `;
       }
@@ -2137,6 +2163,7 @@
           const isSelected = item.id === selectedLetter.id;
           const isExplored = (appState.progress.exploredJoinedLetters || []).includes(item.id);
           const isNonConnector = nonConnectingIds.includes(item.id);
+          const groupClass = getLetterColorGroupClass(item.id);
 
           return `
             <button
@@ -2144,7 +2171,7 @@
               data-select-joined="${item.id}"
               aria-pressed="${isSelected}"
               aria-label="Bentuk sambung huruf ${item.name}"
-              class="letter-tile flex flex-col items-center justify-center p-2 sm:p-2.5 ${isSelected ? 'is-selected' : ''} ${isExplored ? 'is-learned' : ''}"
+              class="letter-tile ${groupClass} flex flex-col items-center justify-center p-2 sm:p-2.5 ${isSelected ? 'is-selected' : ''} ${isExplored ? 'is-learned' : ''}"
             >
               <span class="w-full flex items-center justify-between text-[10px] font-black leading-none">
                 <span class="${isNonConnector ? 'text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded' : 'text-slate-400'}">
@@ -2236,7 +2263,7 @@
           `;
 
         const examplesHtml = joinedInfo.examples.map((ex, index) => `
-          <div class="bg-slate-50 border-2 border-slate-200 hover:border-blue-900 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-colors">
+          <div dir="ltr" class="bg-slate-50 border-2 border-slate-200 hover:border-blue-900 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-colors">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-black bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg">${ex.posLabel}</span>
               <span class="text-xs font-extrabold text-slate-400">Contoh ${index + 1}</span>
@@ -2337,7 +2364,7 @@
                     <span>📚</span>
                     <span>Contoh Kata Menggunakan Huruf ${selectedLetter.name}:</span>
                   </h3>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div dir="rtl" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     ${examplesHtml}
                   </div>
                 </div>
@@ -2977,11 +3004,6 @@
           if (savedSound !== null) {
             appState.soundEnabled = savedSound === 'true';
           }
-          const savedDev = localStorage.getItem(STORAGE_KEYS.DEV_INFO);
-          if (savedDev) {
-            const parsedDev = JSON.parse(savedDev);
-            appState.developer = { ...appState.developer, ...parsedDev };
-          }
           const savedProgress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
           if (savedProgress) {
             const parsedProg = JSON.parse(savedProgress);
@@ -2989,14 +3011,9 @@
           }
         } catch (e) {}
 
-        const devNameInput = document.getElementById('devName');
-        const devSchoolInput = document.getElementById('devSchool');
         const footerDev = document.getElementById('footerDevPreview');
-
-        if (devNameInput) devNameInput.value = appState.developer.name || '';
-        if (devSchoolInput) devSchoolInput.value = appState.developer.school || '';
         if (footerDev) {
-          footerDev.textContent = `Pengembang: ${appState.developer.name} (${appState.developer.school})`;
+          footerDev.textContent = 'Pengembang: FAKHRUR ROZI, S.Pd.I (GPAI SDN Bandaran II)';
         }
         updateSoundButtonsUI();
       }

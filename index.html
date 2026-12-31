@@ -344,7 +344,7 @@
           </div>
         </div>
 
-        <!-- Kolom Kanan: Video Maskot (jika ada) & Ilustrasi Huruf -->
+        <!-- Kolom Kanan: Video YouTube Sapaan (Embed Ringan) & Ilustrasi Huruf -->
         <div class="lg:col-span-5">
           <div class="relative bg-white/10 backdrop-blur-md border-2 border-white/25 rounded-3xl p-6 sm:p-8 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
@@ -356,34 +356,21 @@
               </span>
             </div>
 
-            <!-- Wadah Video Maskot Berbicara (Otomatis Tampil jika MP4 sudah diunggah ke GitHub) -->
-            <div id="mascotVideoCard" class="bg-blue-950/60 border-2 border-yellow-400/60 rounded-2xl p-3 space-y-2.5 mb-4 hidden">
+            <!-- Wadah Video YouTube Embed (Ringan, Tanpa Pindah Tab) -->
+            <div id="youtubeVideoCard" class="bg-blue-950/60 border-2 border-yellow-400/60 rounded-2xl p-2.5 space-y-2 mb-4">
               <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-video shadow-inner">
-                <video
-                  id="mascotVideo"
-                  src="assets/video/maskot-beranda.mp4"
-                  poster="assets/video/maskot-poster.png"
-                  playsinline
-                  preload="metadata"
-                  class="w-full h-full object-cover"
-                ></video>
+                <iframe
+                  id="youtubeMascotFrame"
+                  src="https://www.youtube.com/embed/gZk_DDN1dYg?rel=0&modestbranding=1"
+                  title="Video Sapaan Hijaiyah Learning Lab"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                  class="w-full h-full border-0"
+                ></iframe>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  id="btnPlayMascot"
-                  class="btn-touch btn-3d-yellow flex-1 py-2 px-4 rounded-xl text-xs sm:text-sm font-black"
-                >
-                  <span>🔊 Putar Sapaan Maskot</span>
-                </button>
-                <button
-                  type="button"
-                  id="btnReplayMascot"
-                  class="btn-touch bg-white/15 hover:bg-white/25 text-white border border-white/30 py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold"
-                  title="Ulangi Video"
-                >
-                  <span>🔄</span>
-                </button>
+              <div class="text-center text-xs font-extrabold text-yellow-200 tracking-wide">
+                🎬 Tonton Sapaan Belajar Langsung di Sini
               </div>
             </div>
 
@@ -445,8 +432,8 @@
                 src="assets/images/logo-sekolah.png"
                 alt=""
                 data-media-logo="sekolah"
-                class="w-5 h-5 rounded object-contain hidden"
-                onload="this.classList.remove('hidden')"
+                class="w-7 h-7 rounded-md object-contain hidden"
+                onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')"
                 onerror="this.classList.add('hidden')"
               />
               <span aria-hidden="true">🏠</span>
@@ -489,39 +476,34 @@
           </div>
         </div>
 
+        <!-- 6 Tombol Navigasi Warna-Warni Ringan (0 KB Gambar) -->
         <nav aria-label="Menu Utama Pembelajaran" class="mt-2.5 pt-2 border-t border-blue-800 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" data-navigate="level-1" data-nav-tab="level-1" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
-            <img src="assets/images/icons/icon-level1.png" alt="" class="w-5 h-5 object-contain hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')" onerror="this.classList.add('hidden')" />
+          <button type="button" data-navigate="level-1" data-nav-tab="level-1" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-sky-600 text-white hover:bg-sky-500 shadow">
             <span>🔤</span>
             <span>Level 1: Huruf Tunggal</span>
           </button>
 
-          <button type="button" data-navigate="harakat" data-nav-tab="harakat" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
-            <img src="assets/images/icons/icon-harakat.png" alt="" class="w-5 h-5 object-contain hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')" onerror="this.classList.add('hidden')" />
+          <button type="button" data-navigate="harakat" data-nav-tab="harakat" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-emerald-600 text-white hover:bg-emerald-500 shadow">
             <span>🎵</span>
             <span>Lab Harakat</span>
           </button>
 
-          <button type="button" data-navigate="level-2" data-nav-tab="level-2" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
-            <img src="assets/images/icons/icon-level2.png" alt="" class="w-5 h-5 object-contain hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')" onerror="this.classList.add('hidden')" />
+          <button type="button" data-navigate="level-2" data-nav-tab="level-2" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-amber-600 text-white hover:bg-amber-500 shadow">
             <span>🧪</span>
             <span>Level 2: Sound Lab</span>
           </button>
 
-          <button type="button" data-navigate="level-3" data-nav-tab="level-3" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
-            <img src="assets/images/icons/icon-level3.png" alt="" class="w-5 h-5 object-contain hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')" onerror="this.classList.add('hidden')" />
+          <button type="button" data-navigate="level-3" data-nav-tab="level-3" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-purple-600 text-white hover:bg-purple-500 shadow">
             <span>🔗</span>
             <span>Level 3: Huruf Sambung</span>
           </button>
 
-          <button type="button" data-navigate="latihan" data-nav-tab="latihan" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
-            <img src="assets/images/icons/icon-latihan.png" alt="" class="w-5 h-5 object-contain hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')" onerror="this.classList.add('hidden')" />
+          <button type="button" data-navigate="latihan" data-nav-tab="latihan" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-rose-600 text-white hover:bg-rose-500 shadow">
             <span>🎮</span>
             <span>Pusat Latihan</span>
           </button>
 
-          <button type="button" data-navigate="progres" data-nav-tab="progres" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-blue-800 text-blue-100 hover:bg-blue-700">
-            <img src="assets/images/icons/icon-progres.png" alt="" class="w-5 h-5 object-contain hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden')" onerror="this.classList.add('hidden')" />
+          <button type="button" data-navigate="progres" data-nav-tab="progres" class="nav-tab btn-touch shrink-0 px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-teal-600 text-white hover:bg-teal-500 shadow">
             <span>⭐</span>
             <span>Progres Belajar</span>
           </button>
@@ -810,20 +792,21 @@
         }
       };
 
-      // Konfigurasi Terpusat Aset Gambar, Ikon, & Video Maskot GitHub Pages
+      // Konfigurasi Terpusat Media Ringan (Logo & ID Video YouTube)
       const MEDIA_CONFIG = {
         logoSekolah: 'assets/images/logo-sekolah.png',
         logoLab: 'assets/images/logo-lab.png',
-        icons: {
-          'level-1': 'assets/images/icons/icon-level1.png',
-          'harakat': 'assets/images/icons/icon-harakat.png',
-          'level-2': 'assets/images/icons/icon-level2.png',
-          'level-3': 'assets/images/icons/icon-level3.png',
-          'latihan': 'assets/images/icons/icon-latihan.png',
-          'progres': 'assets/images/icons/icon-progres.png'
-        },
-        mascotVideo: 'assets/video/maskot-beranda.mp4',
-        mascotPoster: 'assets/video/maskot-poster.png'
+        youtubeVideoId: 'gZk_DDN1dYg'
+      };
+
+      // Konfigurasi Warna Berbeda untuk 6 Tombol Navigasi Atas
+      const NAV_TAB_COLORS = {
+        'level-1': ['bg-sky-600', 'text-white', 'hover:bg-sky-500'],
+        'harakat': ['bg-emerald-600', 'text-white', 'hover:bg-emerald-500'],
+        'level-2': ['bg-amber-600', 'text-white', 'hover:bg-amber-500'],
+        'level-3': ['bg-purple-600', 'text-white', 'hover:bg-purple-500'],
+        'latihan': ['bg-rose-600', 'text-white', 'hover:bg-rose-500'],
+        'progres': ['bg-teal-600', 'text-white', 'hover:bg-teal-500']
       };
 
       const HIJAIYAH_DATA = [
@@ -1151,18 +1134,23 @@
         }
         if (viewBeranda) viewBeranda.classList.add('hidden');
         if (workspaceShell) workspaceShell.classList.remove('hidden');
+
+        // Perbarui sorotan warna-warni tab navigasi atas
         document.querySelectorAll('.nav-tab').forEach((tab) => {
-          const isMatch = tab.getAttribute('data-nav-tab') === route;
+          const tabKey = tab.getAttribute('data-nav-tab');
+          const defaultClasses = NAV_TAB_COLORS[tabKey] || ['bg-blue-800', 'text-blue-100', 'hover:bg-blue-700'];
+          const isMatch = tabKey === route;
           if (isMatch) {
-            tab.classList.remove('bg-blue-800', 'text-blue-100', 'hover:bg-blue-700');
-            tab.classList.add('bg-yellow-400', 'text-blue-950', 'shadow');
+            tab.classList.remove(...defaultClasses);
+            tab.classList.add('bg-yellow-400', 'text-blue-950', 'ring-2', 'ring-white', 'shadow-lg');
             tab.setAttribute('aria-current', 'page');
           } else {
-            tab.classList.remove('bg-yellow-400', 'text-blue-950', 'shadow');
-            tab.classList.add('bg-blue-800', 'text-blue-100', 'hover:bg-blue-700');
+            tab.classList.remove('bg-yellow-400', 'text-blue-950', 'ring-2', 'ring-white', 'shadow-lg');
+            tab.classList.add(...defaultClasses);
             tab.removeAttribute('aria-current');
           }
         });
+
         if (route === 'level-1') renderLevel1View();
         else if (route === 'harakat') renderHarakatLabView();
         else if (route === 'level-2') renderLevel2SoundLabView();
@@ -1665,54 +1653,11 @@
         try {
           document.querySelectorAll('img[data-media-logo="sekolah"]').forEach((img) => { img.src = MEDIA_CONFIG.logoSekolah; });
           document.querySelectorAll('img[data-media-logo="lab"]').forEach((img) => { img.src = MEDIA_CONFIG.logoLab; });
-          document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
-            const tabKey = btn.getAttribute('data-nav-tab');
-            const img = btn.querySelector('img');
-            if (img && MEDIA_CONFIG.icons[tabKey]) img.src = MEDIA_CONFIG.icons[tabKey];
-          });
+          const ytFrame = document.getElementById('youtubeMascotFrame');
+          if (ytFrame && MEDIA_CONFIG.youtubeVideoId) {
+            ytFrame.src = `https://www.youtube.com/embed/${MEDIA_CONFIG.youtubeVideoId}?rel=0&modestbranding=1`;
+          }
         } catch (e) {}
-      }
-
-      function initMascotVideo() {
-        const card = document.getElementById('mascotVideoCard');
-        const video = document.getElementById('mascotVideo');
-        const btnPlay = document.getElementById('btnPlayMascot');
-        const btnReplay = document.getElementById('btnReplayMascot');
-        if (!card || !video) return;
-
-        video.src = MEDIA_CONFIG.mascotVideo;
-        video.poster = MEDIA_CONFIG.mascotPoster;
-
-        video.addEventListener('loadedmetadata', () => { card.classList.remove('hidden'); });
-        video.addEventListener('error', () => { card.classList.add('hidden'); });
-
-        if (btnPlay) {
-          btnPlay.addEventListener('click', () => {
-            if (!appState.soundEnabled) {
-              showToast('🔇 Suara sedang dinonaktifkan. Aktifkan tombol Suara di atas.');
-              return;
-            }
-            if (video.paused) {
-              video.play().catch(() => {});
-              btnPlay.innerHTML = '<span>⏸️ Jeda Video</span>';
-            } else {
-              video.pause();
-              btnPlay.innerHTML = '<span>🔊 Putar Sapaan Maskot</span>';
-            }
-          });
-        }
-
-        if (btnReplay) {
-          btnReplay.addEventListener('click', () => {
-            video.currentTime = 0;
-            video.play().catch(() => {});
-            if (btnPlay) btnPlay.innerHTML = '<span>⏸️ Jeda Video</span>';
-          });
-        }
-
-        video.addEventListener('ended', () => {
-          if (btnPlay) btnPlay.innerHTML = '<span>🔊 Putar Sapaan Maskot</span>';
-        });
       }
 
       document.addEventListener('click', (event) => {
@@ -1907,7 +1852,6 @@
 
       loadSavedState();
       applyMediaConfig();
-      initMascotVideo();
     })();
   </script>
 </body>

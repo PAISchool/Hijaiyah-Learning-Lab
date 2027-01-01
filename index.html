@@ -236,6 +236,10 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ayat-aktif [dir="rtl"] {
+      color: #059669 !important; /* teks ayat berubah menjadi hijau zamrud tegas */
+      transition: color 0.25s ease;
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -1892,7 +1896,7 @@
           ` : '';
 
           return `
-            <article class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+            <article data-ayat-card="${currentSurah.id}-${ayah.no}" class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-6 space-y-3 transition-all">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 bg-green-700 text-white text-xs font-black px-3 py-1 rounded-full">
                   <span>Ayat ${ayah.no}</span>
@@ -2621,7 +2625,15 @@
         const playAyahSurah = target.getAttribute('data-play-ayah');
         if (playAyahSurah) {
           const ayahNo = target.getAttribute('data-ayah-no');
-          AudioManager.play(AUDIO_CONFIG.getSurahAyahUrl(playAyahSurah, ayahNo), `${playAyahSurah} ayat ${ayahNo}`, 523.25);
+          // 1. Bersihkan highlight dari ayat lain
+          document.querySelectorAll('.ayat-aktif').forEach((el) => el.classList.remove('ayat-aktif'));
+          // 2. Nyalakan highlight pada ayat yang sedang diklik
+          const activeCard = document.querySelector(`[data-ayat-card="${playAyahSurah}-${ayahNo}"]`);
+          if (activeCard) {
+            activeCard.classList.add('ayat-aktif');
+            activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          AudioManager.play(AUDIO_CONFIG.getSurahAyahUrl(playAyahSurah, ayahNo), `${playAyahSurah} ayat ${ayahNo}`);
           return;
         }
 
